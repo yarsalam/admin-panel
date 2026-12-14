@@ -10,7 +10,7 @@ export const useApproveImage = (userId: number) => {
   return useMutation({
     mutationFn: (imageId: number) =>
       apiClient
-        .patch(`${base(userId)}/images/${imageId}/approve`)
+        .post(`${base(userId)}/images/${imageId}/approve`)
         .then((r) => r.data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["safety", "user", userId, "images"] });
@@ -23,43 +23,22 @@ export const useApproveImage = (userId: number) => {
 export const useRejectImage = (userId: number) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ imageId, reason }: { imageId: number; reason?: string }) =>
-      apiClient
-        .patch(`${base(userId)}/images/${imageId}/reject`, { reason })
-        .then((r) => r.data),
+    mutationFn: ({ imageId, reason }: { imageId: number; reason: string }) => {
+      const normalizedReason = reason.trim();
+      if (!normalizedReason) {
+        throw new Error("Rejection reason is required");
+      }
+      return apiClient
+        .post(`${base(userId)}/images/${imageId}/reject`, {
+          reason: normalizedReason,
+        })
+        .then((r) => r.data);
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["safety", "user", userId, "images"] });
       toast.success("تصویر رد شد");
     },
     onError: () => toast.error("خطا در رد تصویر"),
-  });
-};
-
-export const useDeleteImage = (userId: number) => {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (imageId: number) =>
-      apiClient.delete(`${base(userId)}/images/${imageId}`),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["safety", "user", userId, "images"] });
-      toast.success("تصویر حذف شد");
-    },
-    onError: () => toast.error("خطا در حذف تصویر"),
-  });
-};
-
-export const useRequeueImage = (userId: number) => {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (imageId: number) =>
-      apiClient
-        .post(`${base(userId)}/images/${imageId}/requeue`)
-        .then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["safety", "user", userId, "images"] });
-      toast.success("برای پردازش مجدد ارسال شد");
-    },
-    onError: () => toast.error("خطا"),
   });
 };
 
@@ -174,22 +153,6 @@ export const useRevokeBadge = (userId: number) => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["safety", "user", userId, "badges"] });
       toast.success("Badge لغو شد");
-    },
-    onError: () => toast.error("خطا"),
-  });
-};
-
-// ── Personality ───────────────────────────────────────────────────
-export const useUpdatePersonality = (userId: number) => {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (body: Record<string, any>) =>
-      apiClient.patch(`${base(userId)}/personality`, body).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({
-        queryKey: ["safety", "user", userId, "personality"],
-      });
-      toast.success("پروفایل شخصیتی بروزرسانی شد");
     },
     onError: () => toast.error("خطا"),
   });

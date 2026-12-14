@@ -10,6 +10,7 @@ import { SocialService } from './services/social.service';
 import { MonetizationService } from './services/monetization.service';
 import { ReferralsModule } from './referrals/referrals.module';
 import { SeoStudioController } from './controllers/seo-studio.controller';
+import { SeoStudioAccessGuard } from './guards/seo-studio-access.guard';
 import { ManualPromotionsController } from './controllers/manual-promotions.controller';
 import { ManualPromotionsService } from './services/manual-promotions.service';
 
@@ -28,6 +29,7 @@ import { ManualPromotionsService } from './services/manual-promotions.service';
     SocialService,
     MonetizationService,
     ManualPromotionsService,
+    SeoStudioAccessGuard,
   ],
   exports: [
     SeoStudioService, // ✅ مهم

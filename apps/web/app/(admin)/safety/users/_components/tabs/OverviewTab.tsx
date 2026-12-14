@@ -14,7 +14,8 @@ export default function OverviewTab({
   userId: number;
   data360: any;
 }) {
-  const { profile, trust, personality, badges } = data360;
+  const { profile, trust, badges } = data360;
+  const personality = data360?.personality ?? null;
   const devices = Array.isArray(data360?.devices) ? data360.devices : [];
   const phones = Array.isArray(data360?.phones) ? data360.phones : [];
 
@@ -188,29 +189,86 @@ export default function OverviewTab({
         </ul>
       </div>
 
-      {/* Personality snapshot */}
-      {personality?.ocean && Object.keys(personality.ocean).length > 0 && (
-        <div className="md:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-4 shadow">
-          <h3 className="font-semibold text-sm text-gray-500 mb-3">
-            شخصیت (OCEAN)
-          </h3>
-          <div className="grid grid-cols-5 gap-3">
-            {Object.entries(personality.ocean).map(
-              ([trait, val]: [string, any]) => (
-                <div key={trait} className="text-center">
-                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-1">
-                    <div
-                      className="bg-purple-500 h-2 rounded-full transition-all"
-                      style={{ width: `${Math.round((val ?? 0.5) * 100)}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-500 truncate">{trait}</p>
-                  <p className="text-xs font-medium">
-                    {Math.round((val ?? 0.5) * 100)}
-                  </p>
-                </div>
-              ),
-            )}
+      {/* Personality privacy-safe operational status only */}
+      {personality && (
+        <div className="md:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-4 shadow space-y-4">
+          <div>
+            <h3 className="font-semibold text-sm text-gray-500">
+              وضعیت رضایت و ارزیابی شخصیت
+            </h3>
+            <p className="text-xs text-gray-400 mt-1">
+              فقط اطلاعات عملیاتی نمایش داده می‌شود؛ نمره‌ها، شواهد و متن‌های منبع در پنل مدیریت قابل مشاهده نیستند.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <section className="rounded-lg border dark:border-gray-700 p-3 space-y-2">
+              <h4 className="font-medium text-sm">تطبیق شخصیت (Matching)</h4>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">رضایت</span>
+                <span>{personality.matching?.consentEnabled ? "فعال" : "غیرفعال"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">وضعیت ارزیابی</span>
+                <span>{personality.matching?.assessmentStatus ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">منبع ارزیابی</span>
+                <span className="text-left break-all">{personality.matching?.assessmentSource ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">مجاز برای Matching</span>
+                <span>{personality.matching?.eligible ? "بله" : "خیر"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">نسخه سیاست رضایت</span>
+                <span>{personality.matching?.consentPolicyVersion ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان ثبت رضایت</span>
+                <span>{personality.matching?.consentGrantedAt ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان لغو رضایت</span>
+                <span>{personality.matching?.consentRevokedAt ?? "—"}</span>
+              </div>
+            </section>
+
+            <section className="rounded-lg border dark:border-gray-700 p-3 space-y-2">
+              <h4 className="font-medium text-sm">تحلیل متنی (Text Analysis)</h4>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">رضایت</span>
+                <span>{personality.textAnalysis?.consentEnabled ? "فعال" : "غیرفعال"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">وضعیت تحلیل</span>
+                <span>{personality.textAnalysis?.assessmentStatus ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان آخرین تحلیل</span>
+                <span>{personality.textAnalysis?.assessedAt ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">کالیبره‌شده</span>
+                <span>{personality.textAnalysis?.calibrated ? "بله" : "خیر"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">مجاز برای Matching</span>
+                <span>{personality.textAnalysis?.matchingEligible ? "بله" : "خیر"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">نسخه سیاست رضایت</span>
+                <span>{personality.textAnalysis?.consentPolicyVersion ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان ثبت رضایت</span>
+                <span>{personality.textAnalysis?.consentGrantedAt ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان لغو رضایت</span>
+                <span>{personality.textAnalysis?.consentRevokedAt ?? "—"}</span>
+              </div>
+            </section>
           </div>
         </div>
       )}

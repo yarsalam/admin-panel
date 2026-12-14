@@ -1,5 +1,6 @@
 "use client";
 import { withPageProtection } from "@/components/withPageProtection";
+import { useAuth } from "@/app/context/AuthContext";
 import { useParams } from "next/navigation";
 import { Tab } from "@headlessui/react";
 import { useUser360 } from "@/lib/api/safety/queries/useUser360";
@@ -17,6 +18,10 @@ const ReportsTab = dynamic(() => import("../_components/tabs/ReportsTab"));
 const RelationsTab = dynamic(() => import("../_components/tabs/RelationsTab"));
 const RiskTab = dynamic(() => import("../_components/tabs/RiskTab"));
 
+interface UserBadgeDto {
+  type: string;
+}
+
 const TABS = [
   { label: "مرور کلی", Component: OverviewTab },
   { label: "عکس‌ها", Component: ImagesTab },
@@ -29,7 +34,12 @@ const TABS = [
 
 function User360Page() {
   const { id } = useParams<{ id: string }>();
-  const userId = parseInt(id);
+  const { user } = useAuth();
+  const canModerateImages = !!user?.permissions.includes("moderate_images");
+  const visibleTabs = TABS.filter(
+    ({ label }) => label !== "عکس‌ها" || canModerateImages,
+  );
+  const userId = parseInt(id, 10);
   const { data, isLoading, error, refetch } = useUser360(userId);
 
   if (isLoading) return <Skeleton className="h-96" />;
@@ -52,7 +62,7 @@ function User360Page() {
         )}
         {/* Badges */}
         {Array.isArray(data.badges) &&
-          data.badges.map((b: any) => (
+          data.badges.map((b: UserBadgeDto) => (
             <span
               key={b.type}
               className="px-2 py-0.5 rounded-full text-xs bg-yellow-100 text-yellow-800"
@@ -64,7 +74,7 @@ function User360Page() {
 
       <Tab.Group>
         <Tab.List className="flex space-x-1 rounded-xl bg-gray-100 dark:bg-gray-700 p-1 flex-wrap gap-y-1">
-          {TABS.map(({ label }) => (
+          {visibleTabs.map(({ label }) => (
             <Tab
               key={label}
               className={({ selected }) =>
@@ -81,7 +91,7 @@ function User360Page() {
         </Tab.List>
 
         <Tab.Panels className="mt-4">
-          {TABS.map(({ label, Component }) => (
+          {visibleTabs.map(({ label, Component }) => (
             <Tab.Panel key={label}>
               {/* data از 360 endpoint پاس می‌شه؛ هر تب خودش هم می‌تونه fetch کنه */}
               <Component userId={userId} data360={data} />

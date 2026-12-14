@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import apiClient from "../../client";
 import toast from "react-hot-toast";
 
-export { fetchUserImages } from "../queries/useUser360";
 
 const reAnalyzeUser = (userId: number, bio: string, messages: string[]) =>
   apiClient

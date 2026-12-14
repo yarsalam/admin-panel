@@ -1,10 +1,11 @@
 import { Controller, Get, Post, Query, Body, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../admin/common/guards/jwt-auth.guard';
+import { SeoStudioAccessGuard } from '../guards/seo-studio-access.guard';
 import { SeoStudioService } from '../services/seo-studio.service';
 import { UserApiClientService } from 'src/admin/common/api-client/user-api-client.service';
 
 @Controller('growth/seo-studio')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, SeoStudioAccessGuard)
 export class SeoStudioController {
   constructor(
     private readonly service: SeoStudioService,

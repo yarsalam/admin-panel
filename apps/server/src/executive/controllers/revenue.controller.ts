@@ -1,9 +1,10 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../admin/common/guards/jwt-auth.guard';
+import { RevenueAccessGuard } from '../guards/revenue-access.guard';
 import { UserApiClientService } from '../../admin/common/api-client/user-api-client.service';
 
 @Controller('exec/revenue')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RevenueAccessGuard)
 export class RevenueController {
   constructor(private readonly api: UserApiClientService) {}
 

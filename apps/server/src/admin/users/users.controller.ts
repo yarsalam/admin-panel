@@ -57,7 +57,15 @@ export class AdminUsersController {
     if (!user) throw new NotFoundException();
     if (body.role) user.role = body.role;
     if (body.permissions) user.permissions = body.permissions;
-    return this.adminUserRepo.save(user);
+    const saved = await this.adminUserRepo.save(user);
+    return {
+      id: saved.id,
+      email: saved.email,
+      role: saved.role,
+      permissions: saved.permissions,
+      isActive: saved.isActive,
+      createdAt: saved.createdAt,
+    };
   }
 
   @Patch(':id/deactivate')
@@ -66,7 +74,15 @@ export class AdminUsersController {
     const user = await this.adminUserRepo.findOne({ where: { id } });
     if (!user) throw new NotFoundException();
     user.isActive = false;
-    return this.adminUserRepo.save(user);
+    const saved = await this.adminUserRepo.save(user);
+    return {
+      id: saved.id,
+      email: saved.email,
+      role: saved.role,
+      permissions: saved.permissions,
+      isActive: saved.isActive,
+      createdAt: saved.createdAt,
+    };
   }
 
   @Get('roles')

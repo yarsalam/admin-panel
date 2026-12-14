@@ -8,8 +8,8 @@ const confirmReport = (reportId: number) =>
 const rejectReport = (reportId: number) =>
   apiClient.post(`/safety/reports/${reportId}/reject`).then((r) => r.data);
 
-const blockUserFromReport = (reportId: number, adminId: string) =>
-  apiClient.post(`/safety/reports/${reportId}/block`, { adminId }).then((r) => r.data);
+const blockUserFromReport = (reportId: number) =>
+  apiClient.post(`/safety/reports/${reportId}/block`).then((r) => r.data);
 
 const unblockUser = (targetUserId: number) =>
   apiClient.post(`/safety/reports/unblock/${targetUserId}`).then((r) => r.data);
@@ -39,8 +39,7 @@ export function useRejectReport() {
 export function useBlockUserFromReport() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ reportId, adminId }: { reportId: number; adminId: string }) =>
-      blockUserFromReport(reportId, adminId),
+    mutationFn: (reportId: number) => blockUserFromReport(reportId),
     onSuccess: () => {
       toast.success("کاربر مسدود شد");
       queryClient.invalidateQueries({ queryKey: ["safety", "reports"] });

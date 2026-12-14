@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../admin/common/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../../admin/common/guards/permissions.guard';
 import { ReferralsService } from './referrals.service';
 import { ReferralCampaign } from './entities/referral-campaign.entity';
 import { RequirePermissions } from '../../admin/common/decorators/roles.decorator';
@@ -26,12 +27,14 @@ export class ReferralsController {
   }
 
   @Post('campaigns')
+  @UseGuards(PermissionsGuard)
   @RequirePermissions('manage_referral_campaigns')
   createCampaign(@Body() dto: Partial<ReferralCampaign>) {
     return this.service.create(dto);
   }
 
   @Put('campaigns/:id')
+  @UseGuards(PermissionsGuard)
   @RequirePermissions('manage_referral_campaigns')
   updateCampaign(
     @Param('id') id: number,
@@ -41,6 +44,7 @@ export class ReferralsController {
   }
 
   @Delete('campaigns/:id')
+  @UseGuards(PermissionsGuard)
   @RequirePermissions('manage_referral_campaigns')
   deleteCampaign(@Param('id') id: number) {
     return this.service.remove(id);

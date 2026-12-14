@@ -20,7 +20,7 @@ export class AdminAuthService implements OnModuleInit {
     const user = await this.adminUserRepo.findOne({ where: { email } });
 
     // رفع باگ: بررسی null بودن passwordHash قبل از compare
-    if (!user || !user.passwordHash) {
+    if (!user || !user.passwordHash || !user.isActive) {
       throw new UnauthorizedException('Invalid credentials');
     }
 

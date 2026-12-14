@@ -39,6 +39,8 @@ services:
       - shared_network
 
   admin-backend:
+    env_file:
+      - ../.secrets/admin-actor-hmac.env
     build:
       context: .
       dockerfile: apps/server/Dockerfile

@@ -6,6 +6,7 @@ import { AdminUsersController } from './users.controller';
 import { JwtModule } from '@nestjs/jwt';
 import { MailModule } from '../common/mail/mail.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { getRequiredJwtSecret } from '../../config/security-config';
 
 @Module({
   imports: [
@@ -13,7 +14,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
-        secret: config.get('JWT_SECRET') || 'super-secret',
+        secret: getRequiredJwtSecret(config),
         signOptions: { expiresIn: '24h' },
       }),
       inject: [ConfigService],

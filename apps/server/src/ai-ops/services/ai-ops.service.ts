@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable } from '@nestjs/common';
 import { UserApiClientService } from '../../admin/common/api-client/user-api-client.service';
 
 @Injectable()
@@ -9,7 +9,7 @@ export class AiOpsService {
     try {
       return await this.api.get('/admin-api/ai-ops/overview');
     } catch {
-      return null;
+      throw new BadGatewayException('AI Ops overview upstream unavailable');
     }
   }
 }

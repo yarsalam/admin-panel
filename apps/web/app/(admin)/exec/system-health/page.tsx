@@ -121,15 +121,23 @@ function IssuesList({ issues }: { issues: any[] }) {
 }
 
 function SystemHealthPage() {
-  const { data: overview, isLoading: overviewLoading } =
-    useSystemHealthOverview();
-  const { data: services, isLoading: servicesLoading } = useServicesStatus();
+  const {
+    data: overview,
+    isLoading: overviewLoading,
+    isError: overviewError,
+  } = useSystemHealthOverview();
+  const {
+    data: services,
+    isLoading: servicesLoading,
+    isError: servicesError,
+  } = useServicesStatus();
 
   return (
     <div className="space-y-6">
       <div>
         <SectionTitle>سلامت سیستم</SectionTitle>
-        {overview && !overview.dataAvailable && (
+        {!overviewLoading &&
+          (overviewError || !overview || !overview.dataAvailable) && (
           <div className="mb-4 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
             <GlobalText className="text-xs text-amber-700 dark:text-amber-400">
               ⚠️ اتصال به ai_ops برقرار نشد — داده‌ی این صفحه ممکن است قدیمی یا
@@ -140,13 +148,22 @@ function SystemHealthPage() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {overviewLoading || !overview?.system ? (
+        {overviewLoading ? (
           <>
             <Skeleton className="h-40" />
             <Skeleton className="h-40" />
             <Skeleton className="h-40" />
             <Skeleton className="h-40" />
           </>
+        ) : overviewError ||
+          !overview ||
+          !overview.dataAvailable ||
+          !overview.system ? (
+          <Card className="p-6 text-center col-span-full">
+            <GlobalText className="text-sm text-amber-600 dark:text-amber-400">
+              داده معتبر منابع سیستم در دسترس نیست؛ وضعیت سلامت قابل تأیید نیست.
+            </GlobalText>
+          </Card>
         ) : (
           <>
             <ResourceRing
@@ -191,13 +208,23 @@ function SystemHealthPage() {
           <SectionTitle>مشکلات شناسایی‌شده</SectionTitle>
           {overviewLoading ? (
             <Skeleton className="h-40" />
+          ) : overviewError || !overview || !overview.issuesAvailable ? (
+            <Card className="p-6 text-center">
+              <GlobalText className="text-sm text-amber-600 dark:text-amber-400">
+                وضعیت مشکلات قابل تأیید نیست؛ دریافت داده ناموفق یا ناقص بوده است.
+              </GlobalText>
+            </Card>
           ) : (
-            <IssuesList issues={overview?.issues ?? []} />
+            <IssuesList issues={overview.issues} />
           )}
         </div>
         <div>
           <SectionTitle>وضعیت سرویس‌ها</SectionTitle>
-          <ServiceHealthGrid services={services} isLoading={servicesLoading} />
+          <ServiceHealthGrid
+            services={services}
+            isLoading={servicesLoading}
+            isError={servicesError}
+          />
         </div>
       </div>
 

@@ -39,7 +39,7 @@ export default function ReportsList({ reports, userId }: { reports: any[]; userI
               رد گزارش
             </button>
             <button
-              onClick={() => blockMutation.mutate({ reportId: report.id, adminId: "system" })}
+              onClick={() => blockMutation.mutate(report.id)}
               disabled={blockMutation.isPending}
               className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 disabled:opacity-50"
             >
