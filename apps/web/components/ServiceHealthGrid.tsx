@@ -31,9 +31,14 @@ const SERVICE_LABEL: Record<string, string> = {
 interface Props {
   services?: ServiceHealth[];
   isLoading: boolean;
+  isError?: boolean;
 }
 
-export default function ServiceHealthGrid({ services, isLoading }: Props) {
+export default function ServiceHealthGrid({
+  services,
+  isLoading,
+  isError = false,
+}: Props) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 gap-2">
@@ -44,10 +49,18 @@ export default function ServiceHealthGrid({ services, isLoading }: Props) {
     );
   }
 
+  if (isError) {
+    return (
+      <GlobalText className="text-amber-600 dark:text-amber-400 text-sm">
+        خطا در دریافت وضعیت سرویس‌ها؛ وضعیت فعلی قابل تأیید نیست.
+      </GlobalText>
+    );
+  }
+
   if (!services || services.length === 0) {
     return (
       <GlobalText className="text-gray-500 text-sm">
-        داده‌ای از سرویس‌ها موجود نیست
+        داده‌ای از سرویس‌ها موجود نیست؛ وضعیت نامشخص است.
       </GlobalText>
     );
   }

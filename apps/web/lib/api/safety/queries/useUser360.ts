@@ -8,9 +8,6 @@ const base = (id: number) => `/safety/users/${id}`;
 export const fetchUserProfile = (userId: number) =>
   apiClient.get(`${base(userId)}/profile`).then((r) => r.data);
 
-export const fetchUserImages = (userId: number) =>
-  apiClient.get(`${base(userId)}/images`).then((r) => r.data);
-
 export const fetchUserActivity = (userId: number) =>
   apiClient.get(`${base(userId)}/activity`).then((r) => r.data);
 
@@ -37,13 +34,6 @@ export const useUserProfile = (id: number) =>
   useQuery({
     queryKey: ["safety", "user", id, "profile"],
     queryFn: () => fetchUserProfile(id),
-    enabled: !!id,
-  });
-
-export const useUserImages = (id: number) =>
-  useQuery({
-    queryKey: ["safety", "user", id, "images"],
-    queryFn: () => fetchUserImages(id),
     enabled: !!id,
   });
 

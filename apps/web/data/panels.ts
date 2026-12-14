@@ -1,3 +1,4 @@
+import type { ComponentType, SVGProps } from "react";
 import {
   ChartBarIcon,
   ShieldCheckIcon,
@@ -8,7 +9,7 @@ import {
 interface Panel {
   name: string;
   permission: string;
-  icon: React.ForwardRefExoticComponent<any>;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
   items: {
     href: string;
     label: string;
@@ -37,7 +38,7 @@ export const panels: Panel[] = [
     items: [
       { href: "/safety/tickets", label: "تیکت‌ها", permission: ["manage_users"], badge: 12 },
       { href: "/safety/users", label: "نمای ۳۶۰ کاربر", permission: ["manage_users"] },
-      { href: "/safety/moderation", label: "بررسی محتوا", permission: ["edit_content", "delete_content"] },
+      { href: "/safety/moderation", label: "بررسی محتوا", permission: ["edit_content", "delete_content", "moderate_images"] },
     ],
   },
   {

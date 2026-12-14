@@ -1,7 +1,10 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import { SystemHealthService } from '../services/system-health.service';
+import { JwtAuthGuard } from '../../admin/common/guards/jwt-auth.guard';
+import { SystemHealthAccessGuard } from '../guards/system-health-access.guard';
 
 @Controller('infrastructure/system-health')
+@UseGuards(JwtAuthGuard, SystemHealthAccessGuard)
 export class SystemHealthController {
   constructor(private readonly systemHealthService: SystemHealthService) {}
 

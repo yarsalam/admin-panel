@@ -9,6 +9,8 @@ export const RoleDefaultPermissions: Record<string, string[]> = {
     'view_growth_panel',
     'view_product_panel',
     'manage_referral_campaigns',
+    'moderate_images',
+    'moderate_reports',
   ],
   support: ['manage_users', 'view_analytics', 'view_safety_panel'],
   marketing: [

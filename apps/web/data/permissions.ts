@@ -3,6 +3,8 @@ export const allPermissions = [
   { label: "مدیریت کاربران", value: "manage_users" },
   { label: "ویرایش محتوا", value: "edit_content" },
   { label: "حذف محتوا", value: "delete_content" },
+  { label: "مدیریت تصاویر کاربران", value: "moderate_images" },
+  { label: "مدیریت گزارش‌های کاربران", value: "moderate_reports" },
   { label: "مشاهده آمار", value: "view_analytics" },
   { label: "پنل مدیریت ارشد", value: "view_executive_panel" },
   { label: "پنل اعتماد و ایمنی", value: "view_safety_panel" },

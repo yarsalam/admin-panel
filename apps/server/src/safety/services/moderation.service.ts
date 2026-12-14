@@ -17,20 +17,22 @@ export class ModerationService {
       config.get('AI_MODERATION_URL') || 'http://ai_moderation:8018';
   }
 
-  async getFlaggedImages() {
-    return this.userApi
-      .get('/admin-api/safety/moderation/flagged-images');
+  async getFlaggedImages(actorId: number) {
+    return this.userApi.signedGet(
+      actorId,
+      '/admin-api/safety/image-moderation/flagged',
+    );
   }
   async getFlaggedMessages() {
     return this.userApi
       .get('/admin-api/safety/moderation/flagged-messages');
   }
-  async approveContent(type: 'image' | 'message', id: number) {
+  async approveContent(type: 'message', id: number) {
     return this.userApi.post(
       `/admin-api/safety/moderation/approve/${type}/${id}`,
     );
   }
-  async rejectContent(type: 'image' | 'message', id: number) {
+  async rejectContent(type: 'message', id: number) {
     return this.userApi.post(
       `/admin-api/safety/moderation/reject/${type}/${id}`,
     );

@@ -14,8 +14,21 @@ export class UserDetailService {
   getProfile(id: number) {
     return this.userApi.get(`${this.u(id)}/profile`);
   }
-  getImages(id: number) {
-    return this.userApi.get(`${this.u(id)}/images`);
+  getImages(id: number, actorId: number) {
+    return this.userApi.signedGet(
+      actorId,
+      `/admin-api/safety/image-moderation/users/${id}/images`,
+    );
+  }
+  getImagePreview(
+    ownerId: number,
+    imageId: number,
+    size: string,
+    actorId: number,
+  ) {
+    const path =
+      `/admin-api/safety/image-moderation/users/${ownerId}/images/${imageId}/preview?size=${size}`;
+    return this.userApi.signedGetStream(actorId, path);
   }
   getActivity(id: number) {
     return this.userApi.get(`${this.u(id)}/activity`);
@@ -74,19 +87,23 @@ export class UserDetailService {
   blockPhone(id: number, phoneId: number) {
     return this.userApi.post(`${this.u(id)}/phones/${phoneId}/block`);
   }
-  requeueImage(id: number, imageId: number) {
-    return this.userApi.post(`${this.u(id)}/images/${imageId}/requeue`);
+  approveImage(ownerId: number, imageId: number, actorId: number) {
+    return this.userApi.signedPost(
+      actorId,
+      `/admin-api/safety/image-moderation/users/${ownerId}/images/${imageId}/approve`,
+    );
   }
-  approveImage(id: number, imageId: number) {
-    return this.userApi.patch(`${this.u(id)}/images/${imageId}/approve`);
-  }
-  rejectImage(id: number, imageId: number, reason?: string) {
-    return this.userApi.patch(`${this.u(id)}/images/${imageId}/reject`, {
-      reason,
-    });
-  }
-  deleteImage(id: number, imageId: number) {
-    return this.userApi.delete(`${this.u(id)}/images/${imageId}`);
+  rejectImage(
+    ownerId: number,
+    imageId: number,
+    reason: string,
+    actorId: number,
+  ) {
+    return this.userApi.signedPost(
+      actorId,
+      `/admin-api/safety/image-moderation/users/${ownerId}/images/${imageId}/reject`,
+      { reason },
+    );
   }
   removeRelation(id: number, targetId: number) {
     return this.userApi.delete(`${this.u(id)}/relations/${targetId}`);
@@ -115,7 +132,6 @@ export class UserDetailService {
       activity,
       financial,
       aiAdvice,
-      images,
     ] = await Promise.allSettled([
       this.getProfile(id),
       this.getTrust(id),
@@ -131,13 +147,12 @@ export class UserDetailService {
       this.getActivity(id),
       this.getFinancial(id),
       this.getAiAdvice(id),
-      this.getImages(id),
     ]);
 
     const fields = {
       profile, trust, devices, phones, personality, badges, relations, reports,
       moderationLogs: modLogs, notifications, metrics, activity, financial,
-      aiAdvice, images,
+      aiAdvice,
     };
     const value = (
       result: PromiseSettledResult<any>,
@@ -163,7 +178,6 @@ export class UserDetailService {
       activity: value(activity),
       financial: value(financial),
       aiAdvice: value(aiAdvice),
-      images: value(images, []),
       _errors: errors,
     };
   }

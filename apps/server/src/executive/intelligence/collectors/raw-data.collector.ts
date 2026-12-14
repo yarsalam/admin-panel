@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable } from '@nestjs/common';
 import { UserApiClientService } from 'src/admin/common/api-client/user-api-client.service';
 
 export interface RawSnapshot {
@@ -83,6 +83,28 @@ export class RawDataCollector {
     const raw = await this.userApi.get<Partial<RawSnapshot>>(
       this.SNAPSHOT_PATH,
     );
+
+    const requiredSafetyFields = [
+      'reportsToday',
+      'pendingModeration',
+      'blockedToday',
+      'fakeProfileCount',
+      'verifiedAllCount',
+      'highRiskCount',
+    ] as const;
+
+    for (const field of requiredSafetyFields) {
+      const value = raw?.[field];
+      if (
+        typeof value !== 'number' ||
+        !Number.isSafeInteger(value) ||
+        value < 0
+      ) {
+        throw new BadGatewayException(
+          `Upstream safety snapshot is incomplete or invalid: ${field}`,
+        );
+      }
+    }
 
     return {
       totalActiveUsers: 0,

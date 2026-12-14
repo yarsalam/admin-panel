@@ -17,6 +17,7 @@ import { DashboardService } from './services/dashboard.service';
 import { RiskService } from './services/risk.service';
 import { UserDetailController } from './controllers/user-detail.controller';
 import { UserDetailService } from './services/user-detail.service';
+import { PermissionsGuard } from '../admin/common/guards/permissions.guard';
 
 @Module({
   imports: [HttpModule, UserApiClientModule],
@@ -37,6 +38,7 @@ import { UserDetailService } from './services/user-detail.service';
     DashboardService,
     RiskService,
     UserDetailService,
+    PermissionsGuard,
   ],
 })
 export class SafetyModule {}

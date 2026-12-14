@@ -23,6 +23,7 @@ export interface SystemHealthOverview {
     revenue_impact: number;
     detected_at: string;
   }>;
+  issuesAvailable: boolean;
   lastUpdated: string | null;
   dataAvailable: boolean;
 }
