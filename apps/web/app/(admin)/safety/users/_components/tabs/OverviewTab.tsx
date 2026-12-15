@@ -268,6 +268,49 @@ export default function OverviewTab({
                 <span className="text-gray-500">زمان لغو رضایت</span>
                 <span>{personality.textAnalysis?.consentRevokedAt ?? "—"}</span>
               </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">دامنه منابع مجاز</span>
+                <span className="text-left">{Array.isArray(personality.textAnalysis?.sourceScopes) ? personality.textAnalysis.sourceScopes.join("، ") : "—"}</span>
+              </div>
+            </section>
+
+            <section className="rounded-lg border dark:border-gray-700 p-3 space-y-2">
+              <h4 className="font-medium text-sm">پرسش‌نامه BFI-29</h4>
+              <p className="text-xs text-gray-400">
+                فقط وضعیت عملیاتی نمایش داده می‌شود؛ پاسخ‌ها و نمره‌های شخصیت برای مدیر قابل مشاهده نیستند.
+              </p>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">رضایت مستقل</span>
+                <span>{personality.questionnaire?.consentEnabled ? "فعال" : "غیرفعال"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">وضعیت ارزیابی</span>
+                <span>{personality.questionnaire?.assessmentStatus ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">نسخه ابزار</span>
+                <span>{personality.questionnaire?.instrumentVersion ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">وضعیت مجموعه گویه‌ها</span>
+                <span>{personality.questionnaire?.itemSetStatus ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان آخرین ارزیابی</span>
+                <span>{personality.questionnaire?.assessedAt ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">مجاز برای Matching</span>
+                <span>خیر</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان ثبت رضایت</span>
+                <span>{personality.questionnaire?.consentGrantedAt ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان لغو رضایت</span>
+                <span>{personality.questionnaire?.consentRevokedAt ?? "—"}</span>
+              </div>
             </section>
           </div>
         </div>
