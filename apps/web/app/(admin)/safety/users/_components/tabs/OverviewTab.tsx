@@ -209,6 +209,10 @@ export default function OverviewTab({
                 <span>{personality.matching?.consentEnabled ? "فعال" : "غیرفعال"}</span>
               </div>
               <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">منبع انتخاب‌شده</span>
+                <span>{personality.matching?.assessmentSource ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
                 <span className="text-gray-500">وضعیت ارزیابی</span>
                 <span>{personality.matching?.assessmentStatus ?? "—"}</span>
               </div>
