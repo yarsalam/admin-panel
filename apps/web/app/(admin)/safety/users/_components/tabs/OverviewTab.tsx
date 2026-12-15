@@ -316,6 +316,33 @@ export default function OverviewTab({
                 <span>{personality.questionnaire?.consentRevokedAt ?? "—"}</span>
               </div>
             </section>
+
+            <section className="rounded-lg border dark:border-gray-700 p-3 space-y-2">
+              <h4 className="font-medium text-sm">مقایسه کمکی منابع شخصیت‌شناسی</h4>
+              <p className="text-xs text-gray-400">
+                فقط وضعیت گزارش و نام منابع نمایش داده می‌شود؛ نمره‌ها، پاسخ‌ها، نقل‌قول‌ها و متن‌های منبع در پنل مدیریت قابل مشاهده نیستند.
+              </p>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">وضعیت گزارش</span>
+                <span>{personality.combined?.assessmentStatus ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">زمان ساخت</span>
+                <span>{personality.combined?.assessedAt ?? "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">منابع دارای رضایت فعال</span>
+                <span className="text-left">{Array.isArray(personality.combined?.sourceTypes) ? personality.combined.sourceTypes.join("، ") : "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">کالیبره‌شده</span>
+                <span>خیر</span>
+              </div>
+              <div className="flex justify-between gap-3 text-xs">
+                <span className="text-gray-500">مجاز برای Matching</span>
+                <span>خیر</span>
+              </div>
+            </section>
           </div>
         </div>
       )}
