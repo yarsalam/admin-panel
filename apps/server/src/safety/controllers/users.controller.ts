@@ -1,5 +1,6 @@
 import {
   Controller,
+  BadRequestException,
   Get,
   Post,
   Param,
@@ -60,7 +61,7 @@ export class UsersController {
         limits: { fileSize: 5 * 1024 * 1024, files: 1 },
         fileFilter: (_request, file, callback) => {
           if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) {
-            return callback(new Error('Unsupported image type'), false);
+            return callback(new BadRequestException('Unsupported image type'), false);
           }
           callback(null, true);
         },
@@ -76,7 +77,7 @@ export class UsersController {
   ) {
     const selfie = files?.selfie?.[0];
     if (!selfie?.buffer?.length) {
-      throw new Error('A selfie image is required');
+      throw new BadRequestException('A selfie image is required');
     }
     return this.usersService.verifyFace(id, selfie.buffer);
   }
