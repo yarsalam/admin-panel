@@ -44,15 +44,16 @@ export class UsersService {
     return this.userApi.get(`/admin-api/verification/${userId}/status`);
   }
 
-  async verifyFace(userId: number, selfieBuffer: Buffer) {
+  async verifyFace(userId: number, selfieBuffer: Buffer, adminId: number) {
     const FormData = (await import('form-data')).default;
     const form = new FormData();
     form.append('selfie', selfieBuffer, 'selfie.jpg', {
       contentType: 'image/jpeg',
     });
-    return this.userApi.postMultipart(
+    return this.userApi.postMultipartAsAdmin(
       `/admin-api/verification/${userId}/re-verify`,
       form,
+      adminId,
     );
   }
 }
