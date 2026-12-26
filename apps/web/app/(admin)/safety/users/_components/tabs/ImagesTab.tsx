@@ -145,6 +145,14 @@ export default function ImagesTab({
               {typeof img.aiQualityScore === "number" && (
                 <p>امتیاز کیفیت: {Math.round(img.aiQualityScore)}</p>
               )}
+              {img.aiSafetyDetails?.matchedClasses?.length > 0 && (
+                <p className="text-orange-700 dark:text-orange-300">
+                  دسته‌های علامت‌گذاری: {img.aiSafetyDetails.matchedClasses.join("، ")}
+                </p>
+              )}
+              {typeof img.aiSafetyDetails?.confidence === "number" && (
+                <p>اطمینان تشخیص ایمنی: {Math.round(img.aiSafetyDetails.confidence * 100)}٪</p>
+              )}
             </div>
             <div className="p-2 flex gap-1 flex-wrap">
               <button
