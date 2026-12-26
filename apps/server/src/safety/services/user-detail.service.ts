@@ -91,10 +91,10 @@ export class UserDetailService {
       adminId,
     );
   }
-  approveImage(id: number, imageId: number, adminId: number) {
+  approveImage(id: number, imageId: number, reason: string | undefined, adminId: number) {
     return this.userApi.postAsAdmin(
       `/admin-api/safety/image-moderation/users/${id}/images/${imageId}/approve`,
-      {},
+      { reason },
       adminId,
     );
   }
