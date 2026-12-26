@@ -47,21 +47,37 @@ export class UsersController {
     return this.usersService.reAnalyzeUser(id, body.bio, body.messages);
   }
 
+  @Get(':id/verification')
+  getVerificationStatus(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.getVerificationStatus(id);
+  }
+
   @Post(':id/verify-face')
   @UseInterceptors(
-    FileFieldsInterceptor([{ name: 'selfie' }, { name: 'profile_photo' }]),
+    FileFieldsInterceptor(
+      [{ name: 'selfie', maxCount: 1 }],
+      {
+        limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+        fileFilter: (_request, file, callback) => {
+          if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) {
+            return callback(new Error('Unsupported image type'), false);
+          }
+          callback(null, true);
+        },
+      },
+    ),
   )
   verifyFace(
     @Param('id', ParseIntPipe) id: number,
     @UploadedFiles()
     files: {
-      selfie: Express.Multer.File[];
-      profile_photo: Express.Multer.File[];
+      selfie?: Express.Multer.File[];
     },
   ) {
-    return this.usersService.verifyFace(
-      files.selfie[0].buffer,
-      files.profile_photo[0].buffer,
-    );
+    const selfie = files?.selfie?.[0];
+    if (!selfie?.buffer?.length) {
+      throw new Error('A selfie image is required');
+    }
+    return this.usersService.verifyFace(id, selfie.buffer);
   }
 }
