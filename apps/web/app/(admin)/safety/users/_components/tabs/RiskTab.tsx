@@ -222,9 +222,13 @@ export default function RiskTab({
     setVerificationBusy(true);
     setVerificationMessage("");
     try {
-      await apiClient.post(`/safety/users/${userId}/verify-face`, formData);
+      const response = await apiClient.post(`/safety/users/${userId}/verify-face`, formData);
       setVerificationFile(null);
-      setVerificationMessage("درخواست بررسی مجدد ثبت شد.");
+      setVerificationMessage(
+        response.data?.verified
+          ? "تطابق چهره تأیید شد."
+          : response.data?.message || "تطابق کافی پیدا نشد؛ تصویر همچنان برای بررسی مدیر قابل مشاهده است.",
+      );
       await refetchVerification();
       await qc.invalidateQueries({ queryKey: ["safety", "user360", userId] });
     } catch (error: any) {
