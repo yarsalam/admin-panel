@@ -154,9 +154,15 @@ export class UserDetailController {
   approveImage(
     @Param('id', ParseIntPipe) id: number,
     @Param('imageId', ParseIntPipe) imageId: number,
+    @Body() body: { reason?: string },
     @Req() request: AuthenticatedAdminRequest,
   ) {
-    return this.svc.approveImage(id, imageId, this.getAdminId(request));
+    return this.svc.approveImage(
+      id,
+      imageId,
+      body?.reason,
+      this.getAdminId(request),
+    );
   }
 
   @Patch(':id/images/:imageId/reject')
