@@ -36,7 +36,7 @@ describe('UserDetailService get360 partial failures', () => {
   });
 
   it('does not mark a legitimate empty collection as a failure', async () => {
-    const result = await service.get360(7);
+    const result = await service.get360(7, 11);
 
     expect(result.reports).toEqual([]);
     expect(result._errors).toEqual({});
