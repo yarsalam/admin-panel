@@ -11,18 +11,37 @@ import {
   ParseIntPipe,
   HttpCode,
   HttpStatus,
+  Req,
+  Res,
+  UnauthorizedException,
 } from '@nestjs/common';
+import { Request, Response } from 'express';
 import { JwtAuthGuard } from '../../admin/common/guards/jwt-auth.guard';
 import { UserDetailService } from '../services/user-detail.service';
+
+type AuthenticatedAdminRequest = Request & {
+  user?: { id?: number };
+};
 
 @Controller('safety/users')
 @UseGuards(JwtAuthGuard)
 export class UserDetailController {
   constructor(private readonly svc: UserDetailService) {}
 
+  private getAdminId(request: AuthenticatedAdminRequest): number {
+    const adminId = Number(request.user?.id);
+    if (!Number.isSafeInteger(adminId) || adminId <= 0) {
+      throw new UnauthorizedException('Authenticated admin identity is missing');
+    }
+    return adminId;
+  }
+
   @Get(':id/360')
-  get360(@Param('id', ParseIntPipe) id: number) {
-    return this.svc.get360(id);
+  get360(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() request: AuthenticatedAdminRequest,
+  ) {
+    return this.svc.get360(id, this.getAdminId(request));
   }
 
   @Get(':id/trust')
@@ -126,16 +145,18 @@ export class UserDetailController {
   requeueImage(
     @Param('id', ParseIntPipe) id: number,
     @Param('imageId', ParseIntPipe) imageId: number,
+    @Req() request: AuthenticatedAdminRequest,
   ) {
-    return this.svc.requeueImage(id, imageId);
+    return this.svc.requeueImage(id, imageId, this.getAdminId(request));
   }
 
   @Patch(':id/images/:imageId/approve')
   approveImage(
     @Param('id', ParseIntPipe) id: number,
     @Param('imageId', ParseIntPipe) imageId: number,
+    @Req() request: AuthenticatedAdminRequest,
   ) {
-    return this.svc.approveImage(id, imageId);
+    return this.svc.approveImage(id, imageId, this.getAdminId(request));
   }
 
   @Patch(':id/images/:imageId/reject')
@@ -143,8 +164,14 @@ export class UserDetailController {
     @Param('id', ParseIntPipe) id: number,
     @Param('imageId', ParseIntPipe) imageId: number,
     @Body() body: { reason?: string },
+    @Req() request: AuthenticatedAdminRequest,
   ) {
-    return this.svc.rejectImage(id, imageId, body.reason);
+    return this.svc.rejectImage(
+      id,
+      imageId,
+      body.reason,
+      this.getAdminId(request),
+    );
   }
 
   @Delete(':id/images/:imageId')
@@ -157,7 +184,28 @@ export class UserDetailController {
   }
 
   @Get(':id/images')
-  getImages(@Param('id', ParseIntPipe) id: number) {
-    return this.svc.getImages(id);
+  getImages(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() request: AuthenticatedAdminRequest,
+  ) {
+    return this.svc.getImages(id, this.getAdminId(request));
+  }
+
+  @Get(':id/images/:imageId/preview')
+  async previewImage(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('imageId', ParseIntPipe) imageId: number,
+    @Req() request: AuthenticatedAdminRequest,
+    @Res() response: Response,
+  ) {
+    const result = await this.svc.getImagePreview(
+      id,
+      imageId,
+      this.getAdminId(request),
+    );
+    response.setHeader('Content-Type', result.contentType);
+    response.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.send(result.data);
   }
 }
