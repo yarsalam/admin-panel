@@ -39,8 +39,8 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Test secure admin bootstrap and CORS configuration
-        run: pnpm --filter server test -- --runInBand admin/auth/auth.service.spec.ts config/cors-origins.spec.ts
+      - name: Test Admin safety and signed actor proxy contracts
+        run: pnpm --filter server test -- --runInBand safety/services/user-detail.service.spec.ts safety/services/users.service.spec.ts admin/common/api-client/user-api-client.service.spec.ts
 
       - name: Build Admin server
         run: pnpm --filter server build
@@ -108,4 +108,10 @@ jobs:
 
       - name: Tear down isolated stack
         if: always()
-        run: docker compose --env-file .env.production -f docker-compose.production.yml down -v --remove-orphans
+        shell: bash
+        run: |
+          if [ -f .env.production ]; then
+            docker compose --env-file .env.production -f docker-compose.production.yml down -v --remove-orphans
+          else
+            echo "Production environment was not prepared; nothing to tear down."
+          fi
