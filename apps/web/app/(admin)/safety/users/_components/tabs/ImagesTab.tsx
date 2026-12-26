@@ -66,6 +66,28 @@ export default function ImagesTab({
                 </span>
               )}
             </div>
+            <div className="px-2 pb-1 text-xs text-gray-600 dark:text-gray-300 space-y-1">
+              <p>
+                تحلیل AI: {img.aiAnalysisStatus === "completed"
+                  ? "انجام شد"
+                  : img.aiAnalysisStatus === "processing"
+                    ? "در حال پردازش"
+                    : img.aiAnalysisStatus === "failed"
+                      ? "ناموفق"
+                      : "در انتظار"}
+                {" · "}
+                ایمنی: {img.aiSafetyStatus === "clear"
+                  ? "بدون هشدار"
+                  : img.aiSafetyStatus === "flagged"
+                    ? "علامت‌گذاری شده"
+                    : img.aiSafetyStatus === "unavailable"
+                      ? "سرویس در دسترس نبود"
+                      : "نامشخص"}
+              </p>
+              {typeof img.aiQualityScore === "number" && (
+                <p>امتیاز کیفیت: {Math.round(img.aiQualityScore)}</p>
+              )}
+            </div>
             <div className="p-2 flex gap-1 flex-wrap">
               <button
                 onClick={() => approveMutation.mutate(img.id)}
