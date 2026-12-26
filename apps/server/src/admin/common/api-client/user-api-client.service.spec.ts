@@ -1,5 +1,5 @@
 import { createHash, createHmac } from 'crypto';
-import FormData from 'form-data';
+import FormData = require('form-data');
 import { of } from 'rxjs';
 import { UserApiClientService } from './user-api-client.service';
 
