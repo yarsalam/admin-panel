@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { createHash, createHmac } from 'crypto';
+import FormData from 'form-data';
 import { of } from 'rxjs';
 import { UserApiClientService } from './user-api-client.service';
 
@@ -51,6 +52,34 @@ describe('UserApiClientService Admin actor signing', () => {
     expect(headers['x-admin-actor-id']).toBe('7');
     expect(headers['x-admin-nonce']).toMatch(/^[A-Za-z0-9_-]{16,128}$/);
     expect(headers['x-admin-signature']).toBe(expected);
+  });
+
+  it('signs multipart requests using the empty parsed field-body hash', async () => {
+    const { service, httpService } = createService();
+    const form = new FormData();
+    form.append('selfie', Buffer.from('image'), {
+      filename: 'selfie.jpg',
+      contentType: 'image/jpeg',
+    });
+    const path = '/admin-api/verification/12/re-verify';
+
+    await service.postMultipartAsAdmin(path, form, 7);
+
+    const [, sentForm, config] = httpService.post.mock.calls[0] as any[];
+    expect(sentForm).toBe(form);
+    const headers = config.headers;
+    const canonical = [
+      '7',
+      headers['x-admin-timestamp'],
+      headers['x-admin-nonce'],
+      'POST',
+      path,
+      createHash('sha256').update('{}').digest('hex'),
+    ].join('\n');
+    expect(headers['x-admin-signature']).toBe(
+      createHmac('sha256', secret).update(canonical).digest('hex'),
+    );
+    expect(headers['content-type']).toContain('multipart/form-data; boundary=');
   });
 
   it('fails closed when the shared actor secret is missing or too short', async () => {
