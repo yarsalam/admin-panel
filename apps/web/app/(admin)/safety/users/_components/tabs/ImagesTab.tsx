@@ -156,11 +156,28 @@ export default function ImagesTab({
             </div>
             <div className="p-2 flex gap-1 flex-wrap">
               <button
-                onClick={() => approveMutation.mutate(img.id)}
-                disabled={approveMutation.isPending}
+                onClick={() => {
+                  const isClean =
+                    img.aiAnalysisStatus === "completed" &&
+                    img.aiSafetyStatus === "clear";
+                  const isFlagged =
+                    img.aiAnalysisStatus === "completed" &&
+                    img.aiSafetyStatus === "flagged";
+                  if (!isClean && !isFlagged) return;
+                  const reason = isFlagged
+                    ? window.prompt("دلیل تأیید دستی تصویر علامت‌گذاری‌شده را وارد کنید:")
+                    : undefined;
+                  if (isFlagged && !reason?.trim()) return;
+                  approveMutation.mutate({ imageId: img.id, reason });
+                }}
+                disabled={
+                  approveMutation.isPending ||
+                  img.aiAnalysisStatus !== "completed" ||
+                  !["clear", "flagged"].includes(img.aiSafetyStatus)
+                }
                 className="flex-1 text-xs py-1 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50"
               >
-                تأیید
+                {img.aiSafetyStatus === "flagged" ? "تأیید با دلیل" : "تأیید"}
               </button>
               <button
                 onClick={() => setRejectingId(img.id)}
