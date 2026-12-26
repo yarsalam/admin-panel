@@ -198,6 +198,24 @@ export class UserDetailController {
     @Req() request: AuthenticatedAdminRequest,
     @Res() response: Response,
   ) {
+    const preview = await this.svc.getImagePreview(
+      id,
+      imageId,
+      this.getAdminId(request),
+    );
+    response.setHeader('Content-Type', preview.contentType);
+    response.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.send(preview.data);
+  }
+
+  @Get(':id/images/:imageId/preview')
+  async previewImage(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('imageId', ParseIntPipe) imageId: number,
+    @Req() request: AuthenticatedAdminRequest,
+    @Res() response: Response,
+  ) {
     const result = await this.svc.getImagePreview(
       id,
       imageId,
