@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import FormData = require('form-data');
 import { UserApiClientService } from '../../admin/common/api-client/user-api-client.service';
-import FormData from 'form-data';
 
 @Injectable()
 export class UsersService {
