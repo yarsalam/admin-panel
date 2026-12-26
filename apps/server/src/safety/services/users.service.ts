@@ -47,9 +47,7 @@ export class UsersService {
   async verifyFace(userId: number, selfieBuffer: Buffer, adminId: number) {
     const FormData = (await import('form-data')).default;
     const form = new FormData();
-    form.append('selfie', selfieBuffer, 'selfie.jpg', {
-      contentType: 'image/jpeg',
-    });
+    form.append('selfie', selfieBuffer, 'selfie.jpg');
     return this.userApi.postMultipartAsAdmin(
       `/admin-api/verification/${userId}/re-verify`,
       form,
