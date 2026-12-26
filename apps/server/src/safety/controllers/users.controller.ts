@@ -1,6 +1,7 @@
 import {
   Controller,
   BadRequestException,
+  Req,
   Get,
   Post,
   Param,
@@ -74,11 +75,16 @@ export class UsersController {
     files: {
       selfie?: Express.Multer.File[];
     },
+    @Req() request: { user?: { id?: number } },
   ) {
     const selfie = files?.selfie?.[0];
     if (!selfie?.buffer?.length) {
       throw new BadRequestException('A selfie image is required');
     }
-    return this.usersService.verifyFace(id, selfie.buffer);
+    const adminId = Number(request.user?.id);
+    if (!Number.isSafeInteger(adminId) || adminId <= 0) {
+      throw new BadRequestException('Authenticated admin identity is missing');
+    }
+    return this.usersService.verifyFace(id, selfie.buffer, adminId);
   }
 }
