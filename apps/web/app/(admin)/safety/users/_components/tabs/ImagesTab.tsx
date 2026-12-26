@@ -168,7 +168,7 @@ export default function ImagesTab({
                     ? window.prompt("دلیل تأیید دستی تصویر علامت‌گذاری‌شده را وارد کنید:")
                     : undefined;
                   if (isFlagged && !reason?.trim()) return;
-                  approveMutation.mutate({ imageId: img.id, reason });
+                  approveMutation.mutate({ imageId: img.id, reason: reason ?? undefined });
                 }}
                 disabled={
                   approveMutation.isPending ||
