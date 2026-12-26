@@ -27,7 +27,7 @@ describe('UserDetailService get360 partial failures', () => {
     const financialError = new Error('financial backend unavailable');
     jest.spyOn(service, 'getFinancial').mockRejectedValue(financialError);
 
-    const result = await service.get360(7);
+    const result = await service.get360(7, 11);
 
     expect(result.profile).toEqual({ id: 7 });
     expect(result.reports).toEqual([]);
