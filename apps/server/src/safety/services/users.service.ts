@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { UserApiClientService } from '../../admin/common/api-client/user-api-client.service';
+import FormData from 'form-data';
 
 @Injectable()
 export class UsersService {
@@ -45,7 +46,6 @@ export class UsersService {
   }
 
   async verifyFace(userId: number, selfieBuffer: Buffer, adminId: number) {
-    const FormData = (await import('form-data')).default;
     const form = new FormData();
     form.append('selfie', selfieBuffer, 'selfie.jpg');
     return this.userApi.postMultipartAsAdmin(
