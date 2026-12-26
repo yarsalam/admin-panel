@@ -7,7 +7,65 @@ import {
 } from "@/lib/api/safety/mutations/useUser360Actions";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+function ImagePreview({
+  userId,
+  imageId,
+}: {
+  userId: number;
+  imageId: number;
+}) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const objectUrl = useRef<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSrc(null);
+    setFailed(false);
+    apiClient
+      .get(`/safety/users/${userId}/images/${imageId}/preview`, {
+        responseType: "blob",
+      })
+      .then((response) => {
+        const nextUrl = URL.createObjectURL(response.data);
+        if (cancelled) {
+          URL.revokeObjectURL(nextUrl);
+          return;
+        }
+        objectUrl.current = nextUrl;
+        setSrc(nextUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+
+    return () => {
+      cancelled = true;
+      if (objectUrl.current) {
+        URL.revokeObjectURL(objectUrl.current);
+        objectUrl.current = null;
+      }
+    };
+  }, [userId, imageId]);
+
+  if (failed) {
+    return (
+      <div className="w-full h-36 flex items-center justify-center bg-gray-100 dark:bg-gray-700 text-xs text-gray-500">
+        پیش‌نمایش در دسترس نیست
+      </div>
+    );
+  }
+  if (!src) {
+    return (
+      <div className="w-full h-36 flex items-center justify-center bg-gray-100 dark:bg-gray-700 text-xs text-gray-500">
+        در حال بارگذاری تصویر…
+      </div>
+    );
+  }
+  return <img src={src} alt="" className="w-full h-36 object-cover" />;
+}
 
 export default function ImagesTab({
   userId,
@@ -45,7 +103,7 @@ export default function ImagesTab({
             className="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden"
           >
             <div className="relative">
-              <img src={img.url} alt="" className="w-full h-36 object-cover" />
+              <ImagePreview userId={userId} imageId={img.id} />
               {/* وضعیت */}
               <span
                 className={`absolute top-2 right-2 text-xs px-2 py-0.5 rounded-full font-medium ${
@@ -111,17 +169,6 @@ export default function ImagesTab({
                 className="flex-1 text-xs py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
               >
                 Requeue
-              </button>
-              <button
-                onClick={() => {
-                  if (confirm("حذف شود؟"))
-                    apiClient
-                      .delete(`/safety/users/${userId}/images/${img.id}`)
-                      .then(() => refetch());
-                }}
-                className="flex-1 text-xs py-1 bg-gray-500 text-white rounded hover:bg-gray-600"
-              >
-                حذف
               </button>
             </div>
           </div>
