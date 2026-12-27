@@ -8,15 +8,30 @@ const base = (id: number) => `/safety/users/${id}`;
 export const useApproveImage = (userId: number) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (imageId: number) =>
+    mutationFn: ({ imageId, reason }: { imageId: number; reason?: string }) =>
       apiClient
-        .post(`${base(userId)}/images/${imageId}/approve`)
+        .post(`${base(userId)}/images/${imageId}/approve`, { reason })
         .then((r) => r.data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["safety", "user", userId, "images"] });
       toast.success("تصویر تأیید شد");
     },
     onError: () => toast.error("خطا در تأیید تصویر"),
+  });
+};
+
+export const useRequeueImage = (userId: number) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (imageId: number) =>
+      apiClient
+        .post(`${base(userId)}/images/${imageId}/requeue`)
+        .then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["safety", "user", userId, "images"] });
+      toast.success("برای پردازش مجدد ارسال شد");
+    },
+    onError: () => toast.error("خطا در ارسال مجدد تصویر"),
   });
 };
 

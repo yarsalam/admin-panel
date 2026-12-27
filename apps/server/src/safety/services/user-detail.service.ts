@@ -87,10 +87,24 @@ export class UserDetailService {
   blockPhone(id: number, phoneId: number) {
     return this.userApi.post(`${this.u(id)}/phones/${phoneId}/block`);
   }
-  approveImage(ownerId: number, imageId: number, actorId: number) {
+  requeueImage(ownerId: number, imageId: number, actorId: number) {
+    return this.userApi.signedPost(
+      actorId,
+      `/admin-api/safety/image-moderation/users/${ownerId}/images/${imageId}/requeue`,
+      {},
+    );
+  }
+
+  approveImage(
+    ownerId: number,
+    imageId: number,
+    reason: string | undefined,
+    actorId: number,
+  ) {
     return this.userApi.signedPost(
       actorId,
       `/admin-api/safety/image-moderation/users/${ownerId}/images/${imageId}/approve`,
+      { reason },
     );
   }
   rejectImage(
@@ -116,7 +130,7 @@ export class UserDetailService {
   }
 
   // ── 360 aggregate ─────────────────────────────────────────────────
-  async get360(id: number) {
+  async get360(id: number, actorId: number) {
     const [
       profile,
       trust,
@@ -132,6 +146,7 @@ export class UserDetailService {
       activity,
       financial,
       aiAdvice,
+      images,
     ] = await Promise.allSettled([
       this.getProfile(id),
       this.getTrust(id),
@@ -147,12 +162,13 @@ export class UserDetailService {
       this.getActivity(id),
       this.getFinancial(id),
       this.getAiAdvice(id),
+      this.getImages(id, actorId),
     ]);
 
     const fields = {
       profile, trust, devices, phones, personality, badges, relations, reports,
       moderationLogs: modLogs, notifications, metrics, activity, financial,
-      aiAdvice,
+      aiAdvice, images,
     };
     const value = (
       result: PromiseSettledResult<any>,
@@ -178,6 +194,7 @@ export class UserDetailService {
       activity: value(activity),
       financial: value(financial),
       aiAdvice: value(aiAdvice),
+      images: value(images, []),
       _errors: errors,
     };
   }

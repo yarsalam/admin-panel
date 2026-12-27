@@ -33,8 +33,11 @@ export class UserDetailController {
   constructor(private readonly svc: UserDetailService) {}
 
   @Get(':id/360')
-  get360(@Param('id', ParseIntPipe) id: number) {
-    return this.svc.get360(id);
+  get360(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() request: AuthenticatedAdminRequest,
+  ) {
+    return this.svc.get360(id, this.getActorId(request));
   }
 
   @Get(':id/trust')
@@ -134,6 +137,21 @@ export class UserDetailController {
     return this.svc.sendNotification(id, body);
   }
 
+  @Post(':id/images/:imageId/requeue')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('moderate_images')
+  requeueImage(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('imageId', ParseIntPipe) imageId: number,
+    @Req() request: AuthenticatedAdminRequest,
+  ) {
+    return this.svc.requeueImage(
+      id,
+      imageId,
+      this.getActorId(request),
+    );
+  }
+
   @Get(':id/images')
   @UseGuards(PermissionsGuard)
   @RequirePermissions('moderate_images')
@@ -176,11 +194,13 @@ export class UserDetailController {
   approveImage(
     @Param('id', ParseIntPipe) id: number,
     @Param('imageId', ParseIntPipe) imageId: number,
+    @Body() body: { reason?: string },
     @Req() request: AuthenticatedAdminRequest,
   ) {
     return this.svc.approveImage(
       id,
       imageId,
+      body?.reason?.trim() || undefined,
       this.getActorId(request),
     );
   }

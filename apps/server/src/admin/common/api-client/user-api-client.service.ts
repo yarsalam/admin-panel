@@ -194,6 +194,25 @@ export class UserApiClientService {
     return data;
   }
 
+  async postMultipartAsAdmin<T = any>(
+    path: string,
+    body: any,
+    actorId: number,
+  ): Promise<T> {
+    const headers = {
+      ...this.signedHeaders(actorId, 'POST', path, {}),
+      ...(typeof body?.getHeaders === 'function' ? body.getHeaders() : {}),
+    };
+    const { data } = await firstValueFrom(
+      this.httpService.post<T>(`${this.baseUrl}${path}`, body, {
+        headers,
+        maxBodyLength: 6 * 1024 * 1024,
+        maxContentLength: 2 * 1024 * 1024,
+      }),
+    );
+    return data;
+  }
+
   async signedGetStream(
     actorId: number,
     path: string,

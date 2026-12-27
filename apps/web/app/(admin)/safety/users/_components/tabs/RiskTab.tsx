@@ -202,6 +202,44 @@ export default function RiskTab({
   const [notifTitle, setNotifTitle] = useState("");
   const [notifBody, setNotifBody] = useState("");
 
+  const {
+    data: verification,
+    isLoading: verificationLoading,
+    refetch: refetchVerification,
+  } = useQuery({
+    queryKey: ["safety", "user", userId, "verification"],
+    queryFn: () =>
+      apiClient.get(`/safety/users/${userId}/verification`).then((r) => r.data),
+  });
+  const [verificationFile, setVerificationFile] = useState<File | null>(null);
+  const [verificationBusy, setVerificationBusy] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState("");
+
+  const submitFaceRecheck = async () => {
+    if (!verificationFile || !verification?.consentRecorded || verificationBusy) return;
+    const formData = new FormData();
+    formData.append("selfie", verificationFile);
+    setVerificationBusy(true);
+    setVerificationMessage("");
+    try {
+      const response = await apiClient.post(`/safety/users/${userId}/verify-face`, formData);
+      setVerificationFile(null);
+      setVerificationMessage(
+        response.data?.verified
+          ? "تطابق چهره تأیید شد."
+          : response.data?.message || "تطابق کافی پیدا نشد؛ تصویر همچنان برای بررسی مدیر قابل مشاهده است.",
+      );
+      await refetchVerification();
+      await qc.invalidateQueries({ queryKey: ["safety", "user360", userId] });
+    } catch (error: any) {
+      setVerificationMessage(
+        error?.response?.data?.message || "بررسی مجدد انجام نشد؛ رضایت کاربر و وضعیت سرویس را بررسی کنید.",
+      );
+    } finally {
+      setVerificationBusy(false);
+    }
+  };
+
   const metrics = data360?.metrics ?? {};
 
   const notifications: any[] = Array.isArray(notifsData)
@@ -222,6 +260,54 @@ export default function RiskTab({
 
   return (
     <div className="space-y-5" dir="rtl">
+      <section className="rounded-xl border border-gray-200 dark:border-gray-700 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-semibold">تأیید چهره</h3>
+          {verificationLoading ? (
+            <span className="text-sm text-gray-500">در حال دریافت وضعیت…</span>
+          ) : verification?.verified ? (
+            <span className="text-sm text-green-700 dark:text-green-400">تأیید شده</span>
+          ) : (
+            <span className="text-sm text-yellow-700 dark:text-yellow-400">تأیید نشده</span>
+          )}
+        </div>
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          این قابلیت فقط شباهت سلفی با تصویر اصلیِ تأییدشده را مقایسه می‌کند؛ هویت رسمی یا زنده‌بودن را اثبات نمی‌کند.
+        </p>
+        <p className="text-sm">
+          رضایت ثبت‌شده کاربر: {verification?.consentRecorded ? "بله" : "خیر"}
+        </p>
+        {verification?.verifiedAt && (
+          <p className="text-xs text-gray-500">
+            زمان تأیید: {new Date(verification.verifiedAt).toLocaleString("fa-IR")}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(event) => setVerificationFile(event.target.files?.[0] ?? null)}
+            disabled={!verification?.consentRecorded || verification?.verified || verificationBusy}
+            className="text-sm"
+          />
+          <button
+            type="button"
+            onClick={() => void submitFaceRecheck()}
+            disabled={!verificationFile || !verification?.consentRecorded || verification?.verified || verificationBusy}
+            className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50"
+          >
+            {verificationBusy ? "در حال بررسی…" : "بررسی سلفی با رضایت ثبت‌شده"}
+          </button>
+        </div>
+        {!verification?.consentRecorded && (
+          <p className="text-xs text-amber-700 dark:text-amber-400">
+            تا زمانی که کاربر رضایت صریح ثبت نکند، بررسی مجدد از پنل Admin مجاز نیست.
+          </p>
+        )}
+        {verificationMessage && (
+          <p className="text-sm text-gray-600 dark:text-gray-300">{verificationMessage}</p>
+        )}
+      </section>
       {/* ── Risk Score ── */}
       {riskError ? (
         <ErrorState message="خطا در دریافت ارزیابی ریسک" onRetry={refetchRisk} />

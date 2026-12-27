@@ -1,21 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
-import { ConfigService } from '@nestjs/config';
-import { firstValueFrom } from 'rxjs';
+import FormData = require('form-data');
 import { UserApiClientService } from '../../admin/common/api-client/user-api-client.service';
 
 @Injectable()
 export class UsersService {
-  private aiVerificationUrl: string;
-
-  constructor(
-    private userApi: UserApiClientService,
-    private http: HttpService,
-    private config: ConfigService,
-  ) {
-    this.aiVerificationUrl =
-      config.get('AI_VERIFICATION_URL') || 'http://ai_verification:8017';
-  }
+  constructor(private userApi: UserApiClientService) {}
 
   getProfile(userId: number) {
     return this.userApi
@@ -52,16 +41,17 @@ export class UsersService {
     );
   }
 
-  async verifyFace(selfieBuffer: Buffer, profileBuffer: Buffer) {
-    const FormData = (await import('form-data')).default;
+  getVerificationStatus(userId: number) {
+    return this.userApi.get(`/admin-api/verification/${userId}/status`);
+  }
+
+  async verifyFace(userId: number, selfieBuffer: Buffer, adminId: number) {
     const form = new FormData();
     form.append('selfie', selfieBuffer, 'selfie.jpg');
-    form.append('profile_photo', profileBuffer, 'profile.jpg');
-    const { data } = await firstValueFrom(
-      this.http.post(`${this.aiVerificationUrl}/verify`, form, {
-        headers: form.getHeaders(),
-      }),
+    return this.userApi.postMultipartAsAdmin(
+      `/admin-api/verification/${userId}/re-verify`,
+      form,
+      adminId,
     );
-    return data;
   }
 }
