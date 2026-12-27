@@ -14,8 +14,18 @@ export class UserDetailService {
   getProfile(id: number) {
     return this.userApi.get(`${this.u(id)}/profile`);
   }
-  getImages(id: number) {
-    return this.userApi.get(`${this.u(id)}/images`);
+  getImages(id: number, adminId: number) {
+    return this.userApi.getAsAdmin(
+      `/admin-api/safety/image-moderation/users/${id}/images`,
+      adminId,
+    );
+  }
+
+  getImagePreview(id: number, imageId: number, adminId: number) {
+    return this.userApi.getBinaryAsAdmin(
+      `/admin-api/safety/image-moderation/users/${id}/images/${imageId}/preview?size=400`,
+      adminId,
+    );
   }
   getActivity(id: number) {
     return this.userApi.get(`${this.u(id)}/activity`);
@@ -74,16 +84,26 @@ export class UserDetailService {
   blockPhone(id: number, phoneId: number) {
     return this.userApi.post(`${this.u(id)}/phones/${phoneId}/block`);
   }
-  requeueImage(id: number, imageId: number) {
-    return this.userApi.post(`${this.u(id)}/images/${imageId}/requeue`);
+  requeueImage(id: number, imageId: number, adminId: number) {
+    return this.userApi.postAsAdmin(
+      `/admin-api/safety/image-moderation/users/${id}/images/${imageId}/requeue`,
+      {},
+      adminId,
+    );
   }
-  approveImage(id: number, imageId: number) {
-    return this.userApi.patch(`${this.u(id)}/images/${imageId}/approve`);
+  approveImage(id: number, imageId: number, reason: string | undefined, adminId: number) {
+    return this.userApi.postAsAdmin(
+      `/admin-api/safety/image-moderation/users/${id}/images/${imageId}/approve`,
+      { reason },
+      adminId,
+    );
   }
-  rejectImage(id: number, imageId: number, reason?: string) {
-    return this.userApi.patch(`${this.u(id)}/images/${imageId}/reject`, {
-      reason,
-    });
+  rejectImage(id: number, imageId: number, reason: string | undefined, adminId: number) {
+    return this.userApi.postAsAdmin(
+      `/admin-api/safety/image-moderation/users/${id}/images/${imageId}/reject`,
+      { reason },
+      adminId,
+    );
   }
   deleteImage(id: number, imageId: number) {
     return this.userApi.delete(`${this.u(id)}/images/${imageId}`);
@@ -99,7 +119,7 @@ export class UserDetailService {
   }
 
   // ── 360 aggregate ─────────────────────────────────────────────────
-  async get360(id: number) {
+  async get360(id: number, adminId: number) {
     const [
       profile,
       trust,
@@ -131,7 +151,7 @@ export class UserDetailService {
       this.getActivity(id),
       this.getFinancial(id),
       this.getAiAdvice(id),
-      this.getImages(id),
+      this.getImages(id, adminId),
     ]);
 
     const fields = {
