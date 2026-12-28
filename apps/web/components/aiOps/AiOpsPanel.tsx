@@ -515,7 +515,7 @@ function ModelLifecyclePanel({
         <MetricRow label="نسخه فعال" value={registry?.active_version ?? null} />
         <MetricRow label="نسخه قبلی" value={registry?.previous_version ?? null} />
         {candidates.length === 0 ? (
-          <p className="text-xs text-gray-400">نسخه کاندید ارزیابی‌شده‌ای وجود ندارد.</p>
+          <p className="text-xs text-gray-400">نسخه کاندید جدیدی وجود ندارد.</p>
         ) : (
           candidates.map((candidate) => (
             <div key={candidate.version} className="rounded-md bg-gray-50 p-2 space-y-1">
@@ -540,7 +540,7 @@ function ModelLifecyclePanel({
                   onClick={() => onPromote(service, candidate.version)}
                   className="mt-2 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
                 >
-                  انتشار نسخه ارزیابی‌شده
+                  انتشار نسخه کاندید
                 </button>
               )}
             </div>
