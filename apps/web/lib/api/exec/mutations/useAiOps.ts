@@ -97,6 +97,10 @@ export interface ModelVersionEntry {
   conversionEvaluation?: number;
   feedbackEvaluation?: number | null;
   avgUplift?: number;
+  validationUplift?: number;
+  predictedValidationUplift?: number;
+  evaluationDelta?: number;
+  evaluationSamples?: number;
   modelType?: string;
 }
 
