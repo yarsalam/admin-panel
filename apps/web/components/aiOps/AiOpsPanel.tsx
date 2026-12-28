@@ -531,7 +531,19 @@ function ModelLifecyclePanel({
                 <MetricRow label="ارزیابی بازخورد" value={candidate.feedbackEvaluation} />
               )}
               {candidate.avgUplift !== undefined && (
-                <MetricRow label="میانگین uplift" value={candidate.avgUplift} />
+                <MetricRow label="uplift در داده آموزش" value={candidate.avgUplift} />
+              )}
+              {candidate.validationUplift !== undefined && (
+                <MetricRow label="uplift در داده ارزیابی" value={candidate.validationUplift} />
+              )}
+              {candidate.predictedValidationUplift !== undefined && (
+                <MetricRow label="uplift پیش‌بینی‌شده ارزیابی" value={candidate.predictedValidationUplift} />
+              )}
+              {candidate.evaluationDelta !== undefined && (
+                <MetricRow label="اختلاف ارزیابی" value={candidate.evaluationDelta} />
+              )}
+              {candidate.evaluationSamples !== undefined && (
+                <MetricRow label="نمونه‌های ارزیابی" value={candidate.evaluationSamples} />
               )}
               {data?.canManage && (
                 <button
