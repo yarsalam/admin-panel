@@ -2,9 +2,13 @@
 
 import {
   useAiOpsOverview,
+  useAiOpsModels,
+  usePromoteAiModel,
+  useRollbackAiModel,
   ServiceStatus,
   PerformanceIssue,
 } from "@/lib/api/exec/mutations/useAiOps";
+import type { ModelService, ModelRegistrySnapshot } from "@/lib/api/exec/mutations/useAiOps";
 
 // ───────────────────────── helpers ──────────────────────────
 
@@ -134,6 +138,9 @@ function IssueBadge({ severity }: { severity: "warning" | "critical" }) {
 
 export default function AiOpsPanel() {
   const { data, isLoading, isError, dataUpdatedAt } = useAiOpsOverview();
+  const modelsQuery = useAiOpsModels();
+  const promoteModel = usePromoteAiModel();
+  const rollbackModel = useRollbackAiModel();
 
   if (isLoading) {
     return (
@@ -177,6 +184,18 @@ export default function AiOpsPanel() {
         </span>
         {updatedAt && <span>آخرین fetch: {updatedAt}</span>}
       </div>
+
+      <ModelLifecyclePanel
+        data={modelsQuery.data}
+        isLoading={modelsQuery.isLoading}
+        isError={modelsQuery.isError}
+        actionPending={promoteModel.isPending || rollbackModel.isPending}
+        actionError={promoteModel.isError || rollbackModel.isError}
+        onPromote={(service, version) =>
+          promoteModel.mutate({ service, version })
+        }
+        onRollback={(service) => rollbackModel.mutate(service)}
+      />
 
       {/* ── performance issues banner ── */}
       {performanceIssues.length > 0 && (
@@ -438,6 +457,143 @@ export default function AiOpsPanel() {
 }
 
 // ───────────────────────── sub-components ──────────────────────────
+
+function ModelLifecyclePanel({
+  data,
+  isLoading,
+  isError,
+  actionPending,
+  actionError,
+  onPromote,
+  onRollback,
+}: {
+  data?: {
+    canManage: boolean;
+    feedback: { dataAvailable: boolean; registry?: ModelRegistrySnapshot };
+    uplift: { dataAvailable: boolean; registry?: ModelRegistrySnapshot };
+    matching: {
+      dataAvailable: boolean;
+      runtime?: {
+        runtime_version?: string;
+        model_version?: string | null;
+        embedding_model_version?: string | null;
+      };
+    };
+    driftAlerts?: Array<{
+      service: string;
+      metric: string;
+      baselineMeanScore: number | null;
+      recentMeanScore: number | null;
+      absoluteDelta: number | null;
+      threshold: number;
+    }>;
+  };
+  isLoading: boolean;
+  isError: boolean;
+  actionPending: boolean;
+  actionError: boolean;
+  onPromote: (service: ModelService, version: string) => void;
+  onRollback: (service: ModelService) => void;
+}) {
+  const renderRegistry = (
+    service: ModelService,
+    label: string,
+    available: boolean,
+    registry?: ModelRegistrySnapshot,
+  ) => {
+    const candidates = (registry?.versions ?? []).filter(
+      (version) => version.status === "candidate",
+    );
+    return (
+      <div className="rounded-lg border border-gray-100 p-3 space-y-2" key={service}>
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-sm font-semibold text-gray-800">{label}</h4>
+          <span className={available ? "text-xs text-green-700" : "text-xs text-gray-400"}>
+            {available ? "Registry در دسترس" : "داده در دسترس نیست"}
+          </span>
+        </div>
+        <MetricRow label="نسخه فعال" value={registry?.active_version ?? null} />
+        <MetricRow label="نسخه قبلی" value={registry?.previous_version ?? null} />
+        {candidates.length === 0 ? (
+          <p className="text-xs text-gray-400">نسخه کاندید ارزیابی‌شده‌ای وجود ندارد.</p>
+        ) : (
+          candidates.map((candidate) => (
+            <div key={candidate.version} className="rounded-md bg-gray-50 p-2 space-y-1">
+              <p className="text-xs font-medium text-gray-700 break-all">{candidate.version}</p>
+              <MetricRow label="نمونه‌های آموزش" value={candidate.trainingSamples ?? null} />
+              {candidate.provenanceSamples !== undefined && (
+                <MetricRow label="نمونه‌های دارای provenance" value={candidate.provenanceSamples} />
+              )}
+              {candidate.conversionEvaluation !== undefined && (
+                <MetricRow label="ارزیابی تبدیل" value={candidate.conversionEvaluation} />
+              )}
+              {candidate.feedbackEvaluation !== undefined && (
+                <MetricRow label="ارزیابی بازخورد" value={candidate.feedbackEvaluation} />
+              )}
+              {candidate.avgUplift !== undefined && (
+                <MetricRow label="میانگین uplift" value={candidate.avgUplift} />
+              )}
+              {data?.canManage && (
+                <button
+                  type="button"
+                  disabled={actionPending}
+                  onClick={() => onPromote(service, candidate.version)}
+                  className="mt-2 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                >
+                  انتشار نسخه ارزیابی‌شده
+                </button>
+              )}
+            </div>
+          ))
+        )}
+        {data?.canManage && registry?.previous_version && (
+          <button
+            type="button"
+            disabled={actionPending}
+            onClick={() => onRollback(service)}
+            className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 disabled:opacity-50"
+          >
+            بازگردانی به نسخه قبلی
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <section className="rounded-xl border border-gray-200 bg-white p-4 space-y-3" dir="rtl">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-semibold text-gray-800 text-sm">چرخه عمر مدل‌ها</h3>
+        <span className="text-xs text-gray-400">Registry · Evaluation · Rollback</span>
+      </div>
+      {isLoading && <p className="text-xs text-gray-400">در حال دریافت وضعیت نسخه‌ها…</p>}
+      {isError && <p className="text-xs text-red-600">دریافت Registry مدل‌ها ناموفق بود.</p>}
+      {actionError && <p className="text-xs text-red-600">عملیات مدل ناموفق بود؛ وضعیت نسخه فعال تغییر داده نشده است.</p>}
+      {data && (
+        <>
+          {data.driftAlerts?.map((alert, index) => (
+            <div key={index} className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              هشدار Drift در {alert.service}: تغییر میانگین امتیاز {alert.absoluteDelta ?? "نامشخص"} از آستانه {alert.threshold}
+            </div>
+          ))}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {renderRegistry("feedback", "AI Feedback", data.feedback.dataAvailable, data.feedback.registry)}
+            {renderRegistry("uplift", "Campaign Uplift", data.uplift.dataAvailable, data.uplift.registry)}
+          </div>
+          <div className="rounded-lg border border-gray-100 p-3">
+            <h4 className="text-sm font-semibold text-gray-800 mb-2">ML Matching Runtime</h4>
+            <MetricRow label="نسخه Runtime" value={data.matching.runtime?.runtime_version ?? null} />
+            <MetricRow label="نسخه مدل Matching" value={data.matching.runtime?.model_version ?? null} />
+            <MetricRow label="نسخه Embedding" value={data.matching.runtime?.embedding_model_version ?? null} />
+          </div>
+          {!data.canManage && (
+            <p className="text-xs text-gray-400">مشاهده نسخه‌ها فعال است؛ انتشار و Rollback فقط برای Superadmin مجاز است.</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 
 function MiniStat({
   label,
