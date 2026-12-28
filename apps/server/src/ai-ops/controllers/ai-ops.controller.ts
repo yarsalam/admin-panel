@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -18,6 +19,11 @@ import { AiOpsService } from '../services/ai-ops.service';
 @UseGuards(JwtAuthGuard, SystemHealthAccessGuard)
 export class AiOpsController {
   constructor(private readonly aiOpsService: AiOpsService) {}
+
+  @Get('feedback')
+  getFeedback(@Query('limit') limit = '50') {
+    return this.aiOpsService.getFeedback(limit);
+  }
 
   @Get('overview')
   getOverview() {

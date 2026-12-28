@@ -141,7 +141,26 @@ export interface AiOpsModels {
   }>;
 }
 
+export interface AiOpsFeedbackRecord {
+  id: number;
+  feature: string;
+  outputId: string | null;
+  modelVersion: string | null;
+  feedbackType: string | null;
+  source: string | null;
+  score: number | null;
+  createdAt: string;
+}
+
 const REFRESH_INTERVAL_MS = 30_000;
+
+export function useAiOpsFeedback(limit = 50) {
+  return useQuery<AiOpsFeedbackRecord[]>({
+    queryKey: ["ai-ops", "feedback", limit],
+    queryFn: () => apiClient.get(`/ai-ops/feedback?limit=${limit}`).then((r) => r.data),
+    refetchInterval: REFRESH_INTERVAL_MS,
+  });
+}
 
 export function useAiOpsModels() {
   return useQuery<AiOpsModels>({

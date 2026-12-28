@@ -3,6 +3,7 @@
 import {
   useAiOpsOverview,
   useAiOpsModels,
+  useAiOpsFeedback,
   usePromoteAiModel,
   useRollbackAiModel,
   ServiceStatus,
@@ -139,6 +140,7 @@ function IssueBadge({ severity }: { severity: "warning" | "critical" }) {
 export default function AiOpsPanel() {
   const { data, isLoading, isError, dataUpdatedAt } = useAiOpsOverview();
   const modelsQuery = useAiOpsModels();
+  const feedbackQuery = useAiOpsFeedback(50);
   const promoteModel = usePromoteAiModel();
   const rollbackModel = useRollbackAiModel();
 
@@ -184,6 +186,12 @@ export default function AiOpsPanel() {
         </span>
         {updatedAt && <span>آخرین fetch: {updatedAt}</span>}
       </div>
+
+      <FeedbackInbox
+        data={feedbackQuery.data}
+        isLoading={feedbackQuery.isLoading}
+        isError={feedbackQuery.isError}
+      />
 
       <ModelLifecyclePanel
         data={modelsQuery.data}
@@ -457,6 +465,92 @@ export default function AiOpsPanel() {
 }
 
 // ───────────────────────── sub-components ──────────────────────────
+
+function FeedbackInbox({
+  data,
+  isLoading,
+  isError,
+}: {
+  data?: import("@/lib/api/exec/mutations/useAiOps").AiOpsFeedbackRecord[];
+  isLoading: boolean;
+  isError: boolean;
+}) {
+  const records = data ?? [];
+  const likes = records.filter((item) => item.score === 1).length;
+  const dislikes = records.filter((item) => item.score === 0).length;
+
+  return (
+    <section className="rounded-xl border border-gray-200 bg-white p-4 space-y-3" dir="rtl">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-semibold text-gray-800 text-sm">بازخوردهای هوش مصنوعی</h3>
+        <span className="text-xs text-gray-400">آخرین ۵۰ بازخورد · به‌روزرسانی هر ۳۰ ثانیه</span>
+      </div>
+      {isLoading && <p className="text-xs text-gray-400">در حال دریافت بازخوردها…</p>}
+      {isError && <p className="text-xs text-red-600">دریافت فهرست بازخوردها ناموفق بود.</p>}
+      {!isLoading && !isError && (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-lg bg-gray-50 p-3">
+              <p className="text-xs text-gray-500">تعداد نمایش‌داده‌شده</p>
+              <p className="text-lg font-semibold text-gray-800">{records.length}</p>
+            </div>
+            <div className="rounded-lg bg-green-50 p-3">
+              <p className="text-xs text-green-700">مفید بود</p>
+              <p className="text-lg font-semibold text-green-800">{likes}</p>
+            </div>
+            <div className="rounded-lg bg-red-50 p-3">
+              <p className="text-xs text-red-700">مفید نبود</p>
+              <p className="text-lg font-semibold text-red-800">{dislikes}</p>
+            </div>
+          </div>
+          {records.length === 0 ? (
+            <p className="py-5 text-center text-xs text-gray-400">هنوز بازخوردی ثبت نشده است.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-right text-xs">
+                <thead className="border-b border-gray-100 text-gray-500">
+                  <tr>
+                    <th className="px-2 py-2 font-medium">نتیجه</th>
+                    <th className="px-2 py-2 font-medium">قابلیت</th>
+                    <th className="px-2 py-2 font-medium">نسخه مدل</th>
+                    <th className="px-2 py-2 font-medium">شناسه خروجی</th>
+                    <th className="px-2 py-2 font-medium">منبع</th>
+                    <th className="px-2 py-2 font-medium">زمان ثبت</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {records.map((item) => (
+                    <tr key={item.id} className="border-b border-gray-50 last:border-0">
+                      <td className="px-2 py-2">
+                        {item.score === 1 ? (
+                          <span className="font-medium text-green-700">👍 مفید</span>
+                        ) : item.score === 0 ? (
+                          <span className="font-medium text-red-700">👎 نامفید</span>
+                        ) : (
+                          <span className="text-gray-400">نامشخص</span>
+                        )}
+                      </td>
+                      <td className="px-2 py-2 text-gray-700">{item.feature}</td>
+                      <td className="px-2 py-2 font-mono text-gray-600">{item.modelVersion ?? "—"}</td>
+                      <td className="px-2 py-2 font-mono text-gray-500">{item.outputId ?? "—"}</td>
+                      <td className="px-2 py-2 text-gray-600">{item.source ?? "—"}</td>
+                      <td className="px-2 py-2 text-gray-600">
+                        {new Date(item.createdAt).toLocaleString("fa-IR")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="text-xs text-gray-400">
+            این فهرست ثبت بازخورد در Backend را نشان می‌دهد؛ وضعیت آموزش تک‌تک رکوردها ذخیره نمی‌شود و نباید از ثبت رکورد، آموزش موفق را نتیجه گرفت.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
 
 function ModelLifecyclePanel({
   data,

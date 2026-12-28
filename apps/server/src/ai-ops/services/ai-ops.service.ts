@@ -5,6 +5,15 @@ import { UserApiClientService } from '../../admin/common/api-client/user-api-cli
 export class AiOpsService {
   constructor(private readonly api: UserApiClientService) {}
 
+  async getFeedback(limit = '50') {
+    try {
+      const safeLimit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 50));
+      return await this.api.get(`/admin-api/ai-ops/feedback?limit=${safeLimit}`);
+    } catch {
+      throw new BadGatewayException('AI feedback list upstream unavailable');
+    }
+  }
+
   async getOverview() {
     try {
       return await this.api.get('/admin-api/ai-ops/overview');
