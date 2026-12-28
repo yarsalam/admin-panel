@@ -1,6 +1,16 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../../admin/common/guards/jwt-auth.guard';
 import { SystemHealthAccessGuard } from '../../infrastructure/guards/system-health-access.guard';
+import { Roles, RolesGuard } from '../../admin/common/guards/roles.guard';
 import { AiOpsService } from '../services/ai-ops.service';
 
 @Controller('ai-ops')
@@ -11,5 +21,37 @@ export class AiOpsController {
   @Get('overview')
   getOverview() {
     return this.aiOpsService.getOverview();
+  }
+
+  @Get('models')
+  async getModels(@Req() request: any) {
+    const models = await this.aiOpsService.getModels();
+    return { ...models, canManage: request.user?.role === 'superadmin' };
+  }
+
+  @Post('models/:service/promote')
+  @UseGuards(RolesGuard)
+  @Roles('superadmin')
+  promoteModel(
+    @Param('service') service: string,
+    @Body() body: { version: string },
+  ) {
+    if (!['feedback', 'uplift'].includes(service) || !body?.version?.trim()) {
+      throw new BadRequestException('A supported model service and version are required');
+    }
+    return this.aiOpsService.promoteModel(
+      service as 'feedback' | 'uplift',
+      body.version,
+    );
+  }
+
+  @Post('models/:service/rollback')
+  @UseGuards(RolesGuard)
+  @Roles('superadmin')
+  rollbackModel(@Param('service') service: string) {
+    if (!['feedback', 'uplift'].includes(service)) {
+      throw new BadRequestException('Unsupported model service');
+    }
+    return this.aiOpsService.rollbackModel(service as 'feedback' | 'uplift');
   }
 }
