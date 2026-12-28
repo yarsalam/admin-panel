@@ -2,9 +2,14 @@
 
 import {
   useAiOpsOverview,
+  useAiOpsModels,
+  useAiOpsFeedback,
+  usePromoteAiModel,
+  useRollbackAiModel,
   ServiceStatus,
   PerformanceIssue,
 } from "@/lib/api/exec/mutations/useAiOps";
+import type { ModelService, ModelRegistrySnapshot } from "@/lib/api/exec/mutations/useAiOps";
 
 // ───────────────────────── helpers ──────────────────────────
 
@@ -134,6 +139,10 @@ function IssueBadge({ severity }: { severity: "warning" | "critical" }) {
 
 export default function AiOpsPanel() {
   const { data, isLoading, isError, dataUpdatedAt } = useAiOpsOverview();
+  const modelsQuery = useAiOpsModels();
+  const feedbackQuery = useAiOpsFeedback(50);
+  const promoteModel = usePromoteAiModel();
+  const rollbackModel = useRollbackAiModel();
 
   if (isLoading) {
     return (
@@ -177,6 +186,24 @@ export default function AiOpsPanel() {
         </span>
         {updatedAt && <span>آخرین fetch: {updatedAt}</span>}
       </div>
+
+      <FeedbackInbox
+        data={feedbackQuery.data}
+        isLoading={feedbackQuery.isLoading}
+        isError={feedbackQuery.isError}
+      />
+
+      <ModelLifecyclePanel
+        data={modelsQuery.data}
+        isLoading={modelsQuery.isLoading}
+        isError={modelsQuery.isError}
+        actionPending={promoteModel.isPending || rollbackModel.isPending}
+        actionError={promoteModel.isError || rollbackModel.isError}
+        onPromote={(service, version) =>
+          promoteModel.mutate({ service, version })
+        }
+        onRollback={(service) => rollbackModel.mutate(service)}
+      />
 
       {/* ── performance issues banner ── */}
       {performanceIssues.length > 0 && (
@@ -438,6 +465,241 @@ export default function AiOpsPanel() {
 }
 
 // ───────────────────────── sub-components ──────────────────────────
+
+function FeedbackInbox({
+  data,
+  isLoading,
+  isError,
+}: {
+  data?: import("@/lib/api/exec/mutations/useAiOps").AiOpsFeedbackRecord[];
+  isLoading: boolean;
+  isError: boolean;
+}) {
+  const records = data ?? [];
+  const likes = records.filter((item) => item.score === 1).length;
+  const dislikes = records.filter((item) => item.score === 0).length;
+
+  return (
+    <section className="rounded-xl border border-gray-200 bg-white p-4 space-y-3" dir="rtl">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-semibold text-gray-800 text-sm">بازخوردهای هوش مصنوعی</h3>
+        <span className="text-xs text-gray-400">آخرین ۵۰ بازخورد · به‌روزرسانی هر ۳۰ ثانیه</span>
+      </div>
+      {isLoading && <p className="text-xs text-gray-400">در حال دریافت بازخوردها…</p>}
+      {isError && <p className="text-xs text-red-600">دریافت فهرست بازخوردها ناموفق بود.</p>}
+      {!isLoading && !isError && (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-lg bg-gray-50 p-3">
+              <p className="text-xs text-gray-500">تعداد نمایش‌داده‌شده</p>
+              <p className="text-lg font-semibold text-gray-800">{records.length}</p>
+            </div>
+            <div className="rounded-lg bg-green-50 p-3">
+              <p className="text-xs text-green-700">مفید بود</p>
+              <p className="text-lg font-semibold text-green-800">{likes}</p>
+            </div>
+            <div className="rounded-lg bg-red-50 p-3">
+              <p className="text-xs text-red-700">مفید نبود</p>
+              <p className="text-lg font-semibold text-red-800">{dislikes}</p>
+            </div>
+          </div>
+          {records.length === 0 ? (
+            <p className="py-5 text-center text-xs text-gray-400">هنوز بازخوردی ثبت نشده است.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-right text-xs">
+                <thead className="border-b border-gray-100 text-gray-500">
+                  <tr>
+                    <th className="px-2 py-2 font-medium">نتیجه</th>
+                    <th className="px-2 py-2 font-medium">قابلیت</th>
+                    <th className="px-2 py-2 font-medium">نسخه مدل</th>
+                    <th className="px-2 py-2 font-medium">شناسه خروجی</th>
+                    <th className="px-2 py-2 font-medium">منبع</th>
+                    <th className="px-2 py-2 font-medium">زمان ثبت</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {records.map((item) => (
+                    <tr key={item.id} className="border-b border-gray-50 last:border-0">
+                      <td className="px-2 py-2">
+                        {item.score === 1 ? (
+                          <span className="font-medium text-green-700">👍 مفید</span>
+                        ) : item.score === 0 ? (
+                          <span className="font-medium text-red-700">👎 نامفید</span>
+                        ) : (
+                          <span className="text-gray-400">نامشخص</span>
+                        )}
+                      </td>
+                      <td className="px-2 py-2 text-gray-700">{item.feature}</td>
+                      <td className="px-2 py-2 font-mono text-gray-600">{item.modelVersion ?? "—"}</td>
+                      <td className="px-2 py-2 font-mono text-gray-500">{item.outputId ?? "—"}</td>
+                      <td className="px-2 py-2 text-gray-600">{item.source ?? "—"}</td>
+                      <td className="px-2 py-2 text-gray-600">
+                        {new Date(item.createdAt).toLocaleString("fa-IR")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="text-xs text-gray-400">
+            این فهرست ثبت بازخورد در Backend را نشان می‌دهد؛ وضعیت آموزش تک‌تک رکوردها ذخیره نمی‌شود و نباید از ثبت رکورد، آموزش موفق را نتیجه گرفت.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function ModelLifecyclePanel({
+  data,
+  isLoading,
+  isError,
+  actionPending,
+  actionError,
+  onPromote,
+  onRollback,
+}: {
+  data?: {
+    canManage: boolean;
+    feedback: { dataAvailable: boolean; registry?: ModelRegistrySnapshot };
+    uplift: { dataAvailable: boolean; registry?: ModelRegistrySnapshot };
+    matching: {
+      dataAvailable: boolean;
+      runtime?: {
+        runtime_version?: string;
+        model_version?: string | null;
+        embedding_model_version?: string | null;
+      };
+    };
+    driftAlerts?: Array<{
+      service: string;
+      metric: string;
+      baselineMeanScore: number | null;
+      recentMeanScore: number | null;
+      absoluteDelta: number | null;
+      threshold: number;
+    }>;
+  };
+  isLoading: boolean;
+  isError: boolean;
+  actionPending: boolean;
+  actionError: boolean;
+  onPromote: (service: ModelService, version: string) => void;
+  onRollback: (service: ModelService) => void;
+}) {
+  const renderRegistry = (
+    service: ModelService,
+    label: string,
+    available: boolean,
+    registry?: ModelRegistrySnapshot,
+  ) => {
+    const candidates = (registry?.versions ?? []).filter(
+      (version) => version.status === "candidate",
+    );
+    return (
+      <div className="rounded-lg border border-gray-100 p-3 space-y-2" key={service}>
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-sm font-semibold text-gray-800">{label}</h4>
+          <span className={available ? "text-xs text-green-700" : "text-xs text-gray-400"}>
+            {available ? "Registry در دسترس" : "داده در دسترس نیست"}
+          </span>
+        </div>
+        <MetricRow label="نسخه فعال" value={registry?.active_version ?? null} />
+        <MetricRow label="نسخه قبلی" value={registry?.previous_version ?? null} />
+        {candidates.length === 0 ? (
+          <p className="text-xs text-gray-400">نسخه کاندید جدیدی وجود ندارد.</p>
+        ) : (
+          candidates.map((candidate) => (
+            <div key={candidate.version} className="rounded-md bg-gray-50 p-2 space-y-1">
+              <p className="text-xs font-medium text-gray-700 break-all">{candidate.version}</p>
+              <MetricRow label="نمونه‌های آموزش" value={candidate.trainingSamples ?? null} />
+              {candidate.provenanceSamples !== undefined && (
+                <MetricRow label="نمونه‌های دارای provenance" value={candidate.provenanceSamples} />
+              )}
+              {candidate.conversionEvaluation !== undefined && (
+                <MetricRow label="ارزیابی تبدیل" value={candidate.conversionEvaluation} />
+              )}
+              {candidate.feedbackEvaluation !== undefined && (
+                <MetricRow label="ارزیابی بازخورد" value={candidate.feedbackEvaluation} />
+              )}
+              {candidate.avgUplift !== undefined && (
+                <MetricRow label="uplift در داده آموزش" value={candidate.avgUplift} />
+              )}
+              {candidate.validationUplift !== undefined && (
+                <MetricRow label="uplift در داده ارزیابی" value={candidate.validationUplift} />
+              )}
+              {candidate.predictedValidationUplift !== undefined && (
+                <MetricRow label="uplift پیش‌بینی‌شده ارزیابی" value={candidate.predictedValidationUplift} />
+              )}
+              {candidate.evaluationDelta !== undefined && (
+                <MetricRow label="اختلاف ارزیابی" value={candidate.evaluationDelta} />
+              )}
+              {candidate.evaluationSamples !== undefined && (
+                <MetricRow label="نمونه‌های ارزیابی" value={candidate.evaluationSamples} />
+              )}
+              {data?.canManage && (
+                <button
+                  type="button"
+                  disabled={actionPending}
+                  onClick={() => onPromote(service, candidate.version)}
+                  className="mt-2 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                >
+                  انتشار نسخه کاندید
+                </button>
+              )}
+            </div>
+          ))
+        )}
+        {data?.canManage && registry?.previous_version && (
+          <button
+            type="button"
+            disabled={actionPending}
+            onClick={() => onRollback(service)}
+            className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 disabled:opacity-50"
+          >
+            بازگردانی به نسخه قبلی
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <section className="rounded-xl border border-gray-200 bg-white p-4 space-y-3" dir="rtl">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-semibold text-gray-800 text-sm">چرخه عمر مدل‌ها</h3>
+        <span className="text-xs text-gray-400">Registry · Evaluation · Rollback</span>
+      </div>
+      {isLoading && <p className="text-xs text-gray-400">در حال دریافت وضعیت نسخه‌ها…</p>}
+      {isError && <p className="text-xs text-red-600">دریافت Registry مدل‌ها ناموفق بود.</p>}
+      {actionError && <p className="text-xs text-red-600">عملیات مدل ناموفق بود؛ وضعیت نسخه فعال تغییر داده نشده است.</p>}
+      {data && (
+        <>
+          {data.driftAlerts?.map((alert, index) => (
+            <div key={index} className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              هشدار Drift در {alert.service}: تغییر میانگین امتیاز {alert.absoluteDelta ?? "نامشخص"} از آستانه {alert.threshold}
+            </div>
+          ))}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {renderRegistry("feedback", "AI Feedback", data.feedback.dataAvailable, data.feedback.registry)}
+            {renderRegistry("uplift", "Campaign Uplift", data.uplift.dataAvailable, data.uplift.registry)}
+          </div>
+          <div className="rounded-lg border border-gray-100 p-3">
+            <h4 className="text-sm font-semibold text-gray-800 mb-2">ML Matching Runtime</h4>
+            <MetricRow label="نسخه Runtime" value={data.matching.runtime?.runtime_version ?? null} />
+            <MetricRow label="نسخه مدل Matching" value={data.matching.runtime?.model_version ?? null} />
+            <MetricRow label="نسخه Embedding" value={data.matching.runtime?.embedding_model_version ?? null} />
+          </div>
+          {!data.canManage && (
+            <p className="text-xs text-gray-400">مشاهده نسخه‌ها فعال است؛ انتشار و Rollback فقط برای Superadmin مجاز است.</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 
 function MiniStat({
   label,

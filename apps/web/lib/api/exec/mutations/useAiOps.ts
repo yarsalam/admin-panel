@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import apiClient from "@/lib/api/client";
 
 export type ServiceStatus = "healthy" | "degraded" | "down";
@@ -85,7 +85,108 @@ export interface AiQualityOverview {
   performanceIssues: PerformanceIssue[];
 }
 
+export type ModelService = "feedback" | "uplift";
+
+export interface ModelVersionEntry {
+  version: string;
+  status: string;
+  createdAt?: string;
+  promotedAt?: string;
+  trainingSamples?: number;
+  provenanceSamples?: number;
+  conversionEvaluation?: number;
+  feedbackEvaluation?: number | null;
+  avgUplift?: number;
+  validationUplift?: number;
+  predictedValidationUplift?: number;
+  evaluationDelta?: number;
+  evaluationSamples?: number;
+  modelType?: string;
+}
+
+export interface ModelRegistrySnapshot {
+  active_version?: string | null;
+  previous_version?: string | null;
+  latest_candidate?: string | null;
+  versions?: ModelVersionEntry[];
+  drift?: {
+    available: boolean;
+    baselineMeanScore: number | null;
+    recentMeanScore: number | null;
+    absoluteDelta: number | null;
+    threshold: number;
+    detected: boolean;
+  };
+}
+
+export interface AiOpsModels {
+  canManage: boolean;
+  feedback: { dataAvailable: boolean; registry?: ModelRegistrySnapshot };
+  uplift: { dataAvailable: boolean; registry?: ModelRegistrySnapshot };
+  matching: {
+    dataAvailable: boolean;
+    runtime?: {
+      runtime_version?: string;
+      model_version?: string | null;
+      embedding_model_version?: string | null;
+    };
+  };
+  driftAlerts?: Array<{
+    service: string;
+    metric: string;
+    baselineMeanScore: number | null;
+    recentMeanScore: number | null;
+    absoluteDelta: number | null;
+    threshold: number;
+  }>;
+}
+
+export interface AiOpsFeedbackRecord {
+  id: number;
+  feature: string;
+  outputId: string | null;
+  modelVersion: string | null;
+  feedbackType: string | null;
+  source: string | null;
+  score: number | null;
+  createdAt: string;
+}
+
 const REFRESH_INTERVAL_MS = 30_000;
+
+export function useAiOpsFeedback(limit = 50) {
+  return useQuery<AiOpsFeedbackRecord[]>({
+    queryKey: ["ai-ops", "feedback", limit],
+    queryFn: () => apiClient.get(`/ai-ops/feedback?limit=${limit}`).then((r) => r.data),
+    refetchInterval: REFRESH_INTERVAL_MS,
+  });
+}
+
+export function useAiOpsModels() {
+  return useQuery<AiOpsModels>({
+    queryKey: ["ai-ops", "models"],
+    queryFn: () => apiClient.get("/ai-ops/models").then((r) => r.data),
+    refetchInterval: REFRESH_INTERVAL_MS,
+  });
+}
+
+export function usePromoteAiModel() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ service, version }: { service: ModelService; version: string }) =>
+      apiClient.post(`/ai-ops/models/${service}/promote`, { version }).then((r) => r.data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ai-ops", "models"] }),
+  });
+}
+
+export function useRollbackAiModel() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (service: ModelService) =>
+      apiClient.post(`/ai-ops/models/${service}/rollback`, {}).then((r) => r.data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ai-ops", "models"] }),
+  });
+}
 
 export function useAiOpsOverview() {
   return useQuery<AiQualityOverview>({
