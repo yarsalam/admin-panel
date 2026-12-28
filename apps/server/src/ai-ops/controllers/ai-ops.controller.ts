@@ -10,7 +10,8 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../admin/common/guards/jwt-auth.guard';
 import { SystemHealthAccessGuard } from '../../infrastructure/guards/system-health-access.guard';
-import { Roles, RolesGuard } from '../../admin/common/guards/roles.guard';
+import { RolesGuard } from '../../admin/common/guards/roles.guard';
+import { Roles } from '../../admin/common/decorators/roles.decorator';
 import { AiOpsService } from '../services/ai-ops.service';
 
 @Controller('ai-ops')
