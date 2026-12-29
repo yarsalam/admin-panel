@@ -835,7 +835,9 @@ function ContentTab() {
 function CompetitorsTab() {
   const { data: competitorsResponse, isLoading } = useCompetitorAnalysis();
   const competitors = normalizeCompetitors(competitorsResponse);
-  const competitorStatus = !Array.isArray(competitorsResponse) ? competitorsResponse : undefined;
+  const competitorStatus = !Array.isArray(competitorsResponse)
+    ? (competitorsResponse as ProviderStatus<CompetitorData[]> | undefined)
+    : undefined;
 
   const highCount = competitors.filter((c) => c.threatLevel === "high").length;
   const midCount = competitors.filter((c) => c.threatLevel === "medium").length;
