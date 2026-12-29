@@ -6,6 +6,7 @@ import {
   fetchTickets,
   fetchTicketDetail,
   fetchTicketAiAnalysis,
+  fetchTicketStats,
 } from "@/lib/api/safety/queries/useTickets";
 import {
   useResolveTicket,
