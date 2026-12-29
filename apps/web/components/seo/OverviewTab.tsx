@@ -10,6 +10,8 @@ import {
   useCompetitorAnalysis,
   useCampaigns,
   useSeoRecommendations,
+  type CompetitorData,
+  type ProviderStatus,
 } from "@/lib/api/exec/mutations/useSeo";
 import { SeoHealthWidget } from "./SeoHealthWidget";
 import { Card, MiniStat, NoData, SkeletonRows, TableHead } from "../ui/shared";
@@ -28,7 +30,10 @@ const positionBg = (position: number | null | undefined): string => {
 
 export function OverviewTab() {
   const { data: keywords = [], isLoading: kwLoading } = useKeywordsRanking();
-  const { data: competitors = [] } = useCompetitorAnalysis();
+  const { data: competitorsResponse } = useCompetitorAnalysis();
+  const competitors: CompetitorData[] = Array.isArray(competitorsResponse)
+    ? (competitorsResponse as CompetitorData[])
+    : (competitorsResponse as ProviderStatus<CompetitorData[]> | undefined)?.data ?? [];
   const { data: campaigns = [], isLoading: campLoading } = useCampaigns();
   const { data: recommendations = [], isLoading: recLoading } = useSeoRecommendations();
 
