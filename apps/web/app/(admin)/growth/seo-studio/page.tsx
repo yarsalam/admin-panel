@@ -159,18 +159,23 @@ function SeoStudioPage() {
           )}
         </div>
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
-          <h2 className="font-bold mb-2">توصیه‌های هوش مصنوعی</h2>
-          {recommendations ? (
-            <ul className="space-y-2">
+          <h2 className="font-bold mb-2">اقدام‌های پیشنهادی بر اساس داده‌های اندازه‌گیری‌شده</h2>
+          {Array.isArray(recommendations) && recommendations.length > 0 ? (
+            <ul className="space-y-3">
               {recommendations.map((rec: any, i: number) => (
-                <li key={i} className="text-sm">
-                  {rec}
+                <li key={i} className="text-sm border-b dark:border-gray-700 pb-2">
+                  <div className="font-semibold">{rec.title ?? "پیشنهاد سئو"}</div>
+                  <p className="mt-1">{rec.description ?? "—"}</p>
+                  {rec.impact && <p className="text-xs text-gray-500 mt-1">{rec.impact}</p>}
                 </li>
               ))}
             </ul>
           ) : (
-            <Skeleton className="h-10" />
+            <p className="text-sm text-gray-500">بر اساس داده‌های فعلی، اقدام پیشنهادی قابل اتکایی موجود نیست.</p>
           )}
+          <p className="text-xs text-gray-500 mt-3">
+            پیشنهادگر تعاملی AI-012 هنوز به منبع تعاملات معتبر و چرخه آموزش تأییدشده متصل نیست؛ خروجی این بخش را نباید پیشنهاد آن مدل تلقی کرد.
+          </p>
         </div>
       </div>
     </div>
