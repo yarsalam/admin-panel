@@ -211,24 +211,40 @@ function AIAnalysisTab({
             </div>
           )}
 
+          {ai.replyMode === "human" && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-900/10 dark:text-amber-300">
+              این تیکت برای پاسخ انسانی علامت‌گذاری شده است.
+              {ai.replyReason ? ` دلیل: ${ai.replyReason}` : ""}
+            </div>
+          )}
+
           {ai.autoResponse && (
             <div className="bg-purple-50 dark:bg-purple-900/10 border border-purple-200 dark:border-purple-800 rounded-lg p-3">
               <div className="text-xs font-medium text-purple-600 dark:text-purple-400 mb-1.5">
-                💬 پیش‌نویس پیشنهادی AI — نیازمند بازبینی اپراتور
+                {ai.replyMode === "auto" ? "💬 پاسخ خودکار ارسال‌شده توسط AI" : "💬 پیش‌نویس پیشنهادی AI — نیازمند بازبینی اپراتور"}
               </div>
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
                 {ai.autoResponse}
               </p>
-              <p className="text-xs text-purple-700 dark:text-purple-300 mt-2">
-                این متن ارسال نشده است؛ فقط پس از بازبینی و اقدام اپراتور ارسال می‌شود.
-              </p>
-              <button
-                type="button"
-                onClick={() => onUseDraft(ai.autoResponse)}
-                className="mt-3 px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-700 text-white text-xs"
-              >
-                قرار دادن پیش‌نویس در کادر پیام
-              </button>
+              {ai.replyMode === "auto" ? (
+                <p className="text-xs text-purple-700 dark:text-purple-300 mt-2">
+                  پاسخ به‌صورت خودکار برای کاربر ارسال شده است.
+                  {ai.replyProvider ? ` ارائه‌دهنده: ${ai.replyProvider}` : ""}
+                </p>
+              ) : (
+                <>
+                  <p className="text-xs text-purple-700 dark:text-purple-300 mt-2">
+                    این متن ارسال نشده است؛ فقط پس از بازبینی اپراتور ارسال می‌شود.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onUseDraft(ai.autoResponse)}
+                    className="mt-3 px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-700 text-white text-xs"
+                  >
+                    قرار دادن پیش‌نویس در کادر پیام
+                  </button>
+                </>
+              )}
             </div>
           )}
 
