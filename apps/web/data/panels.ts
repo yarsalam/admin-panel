@@ -48,7 +48,6 @@ export const panels: Panel[] = [
     items: [
       { href: "/growth/campaigns", label: "کمپین‌ها", permission: ["edit_content"] },
       { href: "/growth/manual-promotions", label: "پروموشن و تخفیف دستی", permission: ["edit_content"] },
-      { href: "/growth/seo-studio", label: "استودیو سئو", permission: ["edit_content"] },
       { href: "/growth/social", label: "شبکه‌های اجتماعی", permission: ["edit_content"] },
     ],
   },
