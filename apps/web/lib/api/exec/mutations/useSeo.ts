@@ -15,17 +15,18 @@ export interface KeywordRanking {
 export interface ContentOpportunity {
   keyword: string;
   title: string;
-  expectedLTV: number;
-  estimatedUsers: number;
-  totalRevenue: number;
-  priority: number;
+  currency: string;
+  paidUsers: number;
+  averagePaidAmount90d: string;
+  totalPaidAmount90d: string;
+  source: "paid_acquisition_keyword";
+  windowDays: 90;
 }
 
 export interface ContentIdea {
   title: string;
   type: string;
   keywords: string[];
-  estimatedTraffic: number;
   priority: string;
   source: string;
   opportunity?: string;
