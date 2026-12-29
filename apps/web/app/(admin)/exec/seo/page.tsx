@@ -209,7 +209,7 @@ function ProgressBar({
 // ─── Tab: Overview ────────────────────────────────────────────────────────────
 
 function OverviewTab() {
-  const { data: keywords = [], isLoading: kwLoading } = useKeywordsRanking();
+  const { data: keywords = [], isLoading: kwLoading, isError: kwError } = useKeywordsRanking();
   const { data: competitorsResponse, isLoading: compLoading } = useCompetitorAnalysis();
   const competitors = normalizeCompetitors(competitorsResponse);
   const { data: campaigns = [], isLoading: campLoading } = useCampaigns();
@@ -246,19 +246,19 @@ function OverviewTab() {
           <>
             <KPICard
               title="کلمات کلیدی فعال"
-              value={totalKeywords}
+              value={kwError ? "—" : totalKeywords}
               format="number"
               trend={totalKeywords > 0 ? "up" : undefined}
             />
             <KPICard
               title="میانگین رتبه"
-              value={Number(avgPosition) || 0}
+              value={kwError ? "—" : Number(avgPosition) || 0}
               format="number"
               trend={Number(avgPosition) < 15 ? "up" : "down"}
             />
             <KPICard
               title="حجم جستجوی کل"
-              value={totalVolume}
+              value={kwError ? "—" : totalVolume}
               format="number"
             />
             <KPICard
@@ -347,11 +347,10 @@ function OverviewTab() {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 {kwLoading ? (
                   <SkeletonRows rows={5} cols={4} />
+                ) : kwError ? (
+                  <NoData cols={4} msg="ارتباط با Google Search Console ناموفق بود؛ وضعیت Provider را بررسی کنید." />
                 ) : keywords.length === 0 ? (
-                  <NoData
-                    cols={4}
-                    msg="داده‌ای از keywords-ranking دریافت نشد"
-                  />
+                  <NoData cols={4} msg="در بازه بررسی‌شده داده‌ای از Google Search Console ثبت نشده است." />
                 ) : (
                   keywords.slice(0, 5).map((kw, i) => (
                     <tr
@@ -455,7 +454,7 @@ function MiniStat({ label, value }: { label: string; value: string | number }) {
 // ─── Tab: Keywords ────────────────────────────────────────────────────────────
 
 function KeywordsTab() {
-  const { data: keywords = [], isLoading } = useKeywordsRanking();
+  const { data: keywords = [], isLoading, isError } = useKeywordsRanking();
   const { data: behavioral = [], isLoading: bLoading } =
     useBehavioralKeywords();
   const [serpInput, setSerpInput] = useState("");
@@ -483,11 +482,10 @@ function KeywordsTab() {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 {isLoading ? (
                   <SkeletonRows rows={6} cols={6} />
+                ) : isError ? (
+                  <NoData cols={6} msg="ارتباط با Google Search Console ناموفق بود؛ وضعیت Provider را بررسی کنید." />
                 ) : keywords.length === 0 ? (
-                  <NoData
-                    cols={6}
-                    msg="داده‌ای از Google Search Console دریافت نشد یا اتصال در دسترس نیست"
-                  />
+                  <NoData cols={6} msg="در بازه بررسی‌شده داده‌ای از Google Search Console ثبت نشده است." />
                 ) : (
                   keywords.map((kw, i) => (
                     <tr
