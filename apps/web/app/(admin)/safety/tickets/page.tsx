@@ -134,6 +134,11 @@ function AIAnalysisTab({
               </div>
             </div>
           </div>
+          {ai.confidenceMethod && (
+            <p className="text-xs text-gray-500">
+              روش امتیاز شواهد: {ai.confidenceMethod}؛ این مقدار احتمال کالیبره‌شده نیست.
+            </p>
+          )}
 
           {Object.keys(sentiment).length > 0 && (
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 space-y-2">
@@ -168,6 +173,11 @@ function AIAnalysisTab({
                     <span className="font-medium text-gray-700 dark:text-gray-200">
                       {sentiment.urgencyScore}
                     </span>
+                  </span>
+                )}
+                {sentiment.confidence != null && (
+                  <span className="text-xs text-gray-500">
+                    اطمینان روش: {Number(sentiment.confidence).toFixed(2)} ({sentiment.method ?? "unknown"})
                   </span>
                 )}
                 {sentiment.score != null && (
