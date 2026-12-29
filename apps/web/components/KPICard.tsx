@@ -16,6 +16,7 @@ export default function KPICard({
   currencyLabel = "تومان",
 }: KPICardProps) {
   const formatValue = () => {
+    if (typeof value === "string" && !Number.isFinite(Number(value))) return value;
     if (format === "currency") return `${Number(value).toLocaleString()} ${currencyLabel}`;
     if (format === "percent") return `${value}%`;
     return Number(value).toLocaleString();

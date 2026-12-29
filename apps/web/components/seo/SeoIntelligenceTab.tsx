@@ -19,49 +19,52 @@ export function SeoIntelligenceTab() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard
           title="SEO Score"
-          value={score?.overall ?? 0}
+          value={score?.overall ?? '—'}
           format="number"
         />
 
         <KPICard
           title="Technical"
-          value={breakdown?.technical ?? 0}
+          value={breakdown?.technical ?? '—'}
           format="number"
         />
 
-        <KPICard title="AEO" value={breakdown?.aeo ?? 0} format="number" />
+        <KPICard title="AEO" value={breakdown?.aeo ?? '—'} format="number" />
 
         <KPICard
           title="Backlink"
-          value={breakdown?.backlink ?? 0}
+          value={breakdown?.backlink ?? '—'}
           format="number"
         />
 
         <KPICard
           title="Recommender"
-          value={breakdown?.recommender ?? 0}
+          value={breakdown?.recommender ?? '—'}
           format="number"
         />
 
         <KPICard
           title="Competitor"
-          value={breakdown?.competitor ?? 0}
+          value={breakdown?.competitor ?? '—'}
           format="number"
         />
 
         <KPICard
           title="Campaign"
-          value={breakdown?.campaign ?? 0}
+          value={breakdown?.campaign ?? '—'}
           format="number"
         />
 
         <KPICard
           title="User Signals"
-          value={breakdown?.user ?? 0}
+          value={breakdown?.user ?? '—'}
           format="number"
         />
       </div>
 
+      <GlobalText className="text-xs text-gray-500">
+        «—» یعنی برای آن شاخص داده کیفیت معتبر موجود نیست؛ سلامت سرویس یا آموزش مدل به‌تنهایی امتیاز SEO محسوب نمی‌شود.
+      </GlobalText>
       <Card className="p-5">
         <GlobalText as="h3" className="font-bold mb-4">
           پیشنهادهای موتور SEO

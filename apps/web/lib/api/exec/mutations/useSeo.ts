@@ -271,17 +271,17 @@ export const useTrafficProxyHistory = (days = 90) =>
 export interface SeoFullScoreResponse {
   metrics?: any;
   score?: {
-    overall: number;
-    grade: string;
+    overall: number | null;
+    grade: string | null;
     recommendations?: string[];
     breakdown?: {
-      technical?: number;
-      user?: number;
-      campaign?: number;
-      competitor?: number;
-      aeo?: number;
-      recommender?: number;
-      backlink?: number;
+      technical?: number | null;
+      user?: number | null;
+      campaign?: number | null;
+      competitor?: number | null;
+      aeo?: number | null;
+      recommender?: number | null;
+      backlink?: number | null;
     };
   };
 }

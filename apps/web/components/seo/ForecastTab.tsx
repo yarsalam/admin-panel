@@ -18,6 +18,7 @@ interface ForecastResult {
   }>;
   growth_rate: number;
   peak_periods: string[];
+  provenance?: { sourceLabel?: string; model?: string; observations?: number; generatedAt?: string };
 }
 
 export function ForecastTab() {
@@ -154,6 +155,11 @@ export function ForecastTab() {
 
         {result && (
           <div className="mt-2 space-y-4">
+            {result.provenance && (
+              <div className="text-xs text-gray-500">
+                منبع: {result.provenance.sourceLabel ?? "داده تاریخی ثبت‌شده"} · مدل: {result.provenance.model ?? "نامشخص"} · مشاهدات: {result.provenance.observations ?? "—"}
+              </div>
+            )}
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-3 text-center">
                 <GlobalText className="text-xs text-gray-500 mb-1">
