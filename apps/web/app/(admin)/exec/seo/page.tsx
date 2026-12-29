@@ -17,6 +17,8 @@ import {
   useSerpFeatures,
   useGoogleTrends,
   useCampaigns,
+  type CompetitorData,
+  type ProviderStatus,
 } from "@/lib/api/exec/mutations/useSeo";
 import { SeoIntelligenceTab } from "@/components/seo/SeoIntelligenceTab";
 import { SeoHealthWidget } from "@/components/seo/SeoHealthWidget";
@@ -35,6 +37,13 @@ type TabId =
   | "intelligence";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function normalizeCompetitors(
+  response: CompetitorData[] | ProviderStatus<CompetitorData[]> | undefined,
+): CompetitorData[] {
+  if (Array.isArray(response)) return response;
+  return Array.isArray(response?.data) ? response.data : [];
+}
 
 function positionBg(pos: number): string {
   if (pos <= 3)
@@ -201,8 +210,8 @@ function ProgressBar({
 
 function OverviewTab() {
   const { data: keywords = [], isLoading: kwLoading } = useKeywordsRanking();
-  const { data: competitors = [], isLoading: compLoading } =
-    useCompetitorAnalysis();
+  const { data: competitorsResponse, isLoading: compLoading } = useCompetitorAnalysis();
+  const competitors = normalizeCompetitors(competitorsResponse);
   const { data: campaigns = [], isLoading: campLoading } = useCampaigns();
   const { data: ideas = [], isLoading: ideasLoading } = useContentIdeas();
 
@@ -826,8 +835,9 @@ function ContentTab() {
 // ─── Tab: Competitors ─────────────────────────────────────────────────────────
 
 function CompetitorsTab() {
-  const { data: competitorsRaw = [], isLoading } = useCompetitorAnalysis();
-  const competitors = Array.isArray(competitorsRaw) ? competitorsRaw : [];
+  const { data: competitorsResponse, isLoading } = useCompetitorAnalysis();
+  const competitors = normalizeCompetitors(competitorsResponse);
+  const competitorStatus = !Array.isArray(competitorsResponse) ? competitorsResponse : undefined;
 
   const highCount = competitors.filter((c) => c.threatLevel === "high").length;
   const midCount = competitors.filter((c) => c.threatLevel === "medium").length;
@@ -856,7 +866,7 @@ function CompetitorsTab() {
           ))}
         </div>
       ) : competitors.length === 0 ? (
-        <EmptyState message="داده‌ای از رقبا یافت نشد — سرویس تحلیل رقبا را پیکربندی کنید" />
+        <EmptyState message={competitorStatus?.reason ?? (competitorStatus?.status === "no_data" ? "هنوز سابقه معتبر از رقبا ثبت نشده است" : "داده‌ای از رقبا در دسترس نیست")} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {competitors.map((comp, i) => (
@@ -1177,7 +1187,8 @@ const TABS: { id: TabId; label: string; icon: string }[] = [
 
 function SeoPage() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
-  const { data: competitors = [] } = useCompetitorAnalysis();
+  const { data: competitorsResponse } = useCompetitorAnalysis();
+  const competitors = normalizeCompetitors(competitorsResponse);
   const { data: campaigns = [] } = useCampaigns();
 
   const getBadge = (id: TabId): number | undefined => {
