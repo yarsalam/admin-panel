@@ -69,6 +69,12 @@ jobs:
       - name: Build and start isolated Admin stack
         run: docker compose --env-file .env.production -f docker-compose.production.yml up -d --build
 
+      - name: Capture Admin backend startup logs on failure
+        if: failure()
+        run: |
+          docker compose --env-file .env.production -f docker-compose.production.yml ps -a
+          docker compose --env-file .env.production -f docker-compose.production.yml logs --no-color --tail=250 admin-backend admin-mysql admin-redis
+
       - name: Verify Admin web runtime
         shell: bash
         run: |
