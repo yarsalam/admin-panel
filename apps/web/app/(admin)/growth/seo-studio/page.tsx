@@ -170,7 +170,7 @@ function SeoStudioPage() {
                 {audienceOverview.paidPurchasesByCurrency?.length ? audienceOverview.paidPurchasesByCurrency.map((item: any) => (
                   <div key={item.currency} className="text-xs flex justify-between gap-2 py-1">
                     <span>{item.currency}</span>
-                    <span>{item.status === "available" ? `${item.users} خریدار · ${item.payments} پرداخت · ${item.grossAmount}` : "پنهان به‌دلیل حداقل اندازه گروه"}</span>
+                    <span>{item.status === "available" ? `${item.users} خریدار · ${item.payments} پرداخت · ${item.grossAmountStoredUnits} ${item.amountUnit ?? "واحد ذخیره‌شده"}` : "پنهان به‌دلیل حداقل اندازه گروه"}</span>
                   </div>
                 )) : <p className="text-xs text-gray-500">داده پرداخت تأییدشده‌ای موجود نیست.</p>}
               </div>
