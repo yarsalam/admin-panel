@@ -173,15 +173,6 @@ export const useCampaigns = () =>
     staleTime: 5 * 60 * 1000,
   });
 
-export const useCompetitorChanges = () =>
-  useQuery({
-    queryKey: ["seo", "competitor-changes"],
-    queryFn: () =>
-      apiClient
-        .get("/growth/seo-studio/competitor-analysis")
-        .then((r) => r.data),
-    staleTime: 30 * 60 * 1000,
-  });
 // 🆕 پیشنهادات واقعی از SEOScoreEngine
 export interface SeoRecommendation {
   domain: string;
