@@ -48,6 +48,12 @@ export interface CompetitorData {
   threatLevel?: "high" | "medium" | "low";
 }
 
+export interface ProviderStatus<T> {
+  status: "available" | "no_data" | "unavailable" | "not_ready";
+  data: T | null;
+  reason?: string;
+}
+
 export interface SerpFeature {
   opportunity?: string;
   recommendation?: string;
@@ -127,12 +133,10 @@ export const useBehavioralKeywords = () =>
   });
 
 export const useCompetitorAnalysis = () =>
-  useQuery<CompetitorData[]>({
+  useQuery<CompetitorData[] | ProviderStatus<CompetitorData[]>>({
     queryKey: ["seo", "competitor-analysis"],
     queryFn: () =>
-      apiClient.get("/growth/seo-studio/competitor-analysis").then((r) => {
-        return Array.isArray(r.data) ? r.data : [];
-      }),
+      apiClient.get("/growth/seo-studio/competitor-analysis").then((r) => r.data),
     staleTime: 15 * 60 * 1000,
   });
 
