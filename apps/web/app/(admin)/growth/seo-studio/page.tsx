@@ -43,7 +43,7 @@ function SeoStudioPage() {
     queryKey: ['seo', 'aeo-history'],
     queryFn: fetchAeoHistory,
   });
-  const { data: recommendations } = useQuery({
+  const { data: recommendations, isError: recommendationsError } = useQuery({
     queryKey: ["seo", "ai-recommendations"],
     queryFn: fetchRecommendations,
   });
@@ -220,7 +220,9 @@ function SeoStudioPage() {
         </div>
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
           <h2 className="font-bold mb-2">اقدام‌های پیشنهادی بر اساس داده‌های اندازه‌گیری‌شده</h2>
-          {Array.isArray(recommendations) && recommendations.length > 0 ? (
+          {recommendationsError ? (
+            <p className="text-sm text-red-500">دریافت پیشنهادهای سئو ناموفق بود؛ این وضعیت به معنی نبود پیشنهاد نیست.</p>
+          ) : Array.isArray(recommendations) && recommendations.length > 0 ? (
             <ul className="space-y-3">
               {recommendations.map((rec: any, i: number) => (
                 <li key={i} className="text-sm border-b dark:border-gray-700 pb-2">
