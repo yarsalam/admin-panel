@@ -6,6 +6,7 @@ import {
   fetchTickets,
   fetchTicketDetail,
   fetchTicketAiAnalysis,
+  fetchTicketStats,
 } from "@/lib/api/safety/queries/useTickets";
 import {
   useResolveTicket,
@@ -52,12 +53,14 @@ function AIAnalysisTab({
   isPending,
   isLoading,
   isError,
+  onUseDraft,
 }: {
   ticket: any;
   onReAnalyze: () => void;
   isPending: boolean;
   isLoading?: boolean;
   isError?: boolean;
+  onUseDraft: (draft: string) => void;
 }) {
   const ai = ticket.aiSuggestions ?? {};
   const sentiment = ticket.sentimentAnalysis ?? {};
@@ -126,12 +129,17 @@ function AIAnalysisTab({
               </div>
             </div>
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-center">
-              <div className="text-xs text-gray-400 mb-1">📊 اطمینان AI</div>
+              <div className="text-xs text-gray-400 mb-1">📊 امتیاز شواهد (غیرکالیبره)</div>
               <div className="font-semibold text-sm">
-                {score != null ? `${Math.round(score * 100)}%` : "—"}
+                {score != null ? Number(score).toFixed(2) : "—"}
               </div>
             </div>
           </div>
+          {ai.confidenceMethod && (
+            <p className="text-xs text-gray-500">
+              روش امتیاز شواهد: {ai.confidenceMethod}؛ این مقدار احتمال کالیبره‌شده نیست.
+            </p>
+          )}
 
           {Object.keys(sentiment).length > 0 && (
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 space-y-2">
@@ -168,11 +176,16 @@ function AIAnalysisTab({
                     </span>
                   </span>
                 )}
+                {sentiment.confidence != null && (
+                  <span className="text-xs text-gray-500">
+                    اطمینان روش: {Number(sentiment.confidence).toFixed(2)} ({sentiment.method ?? "unknown"})
+                  </span>
+                )}
                 {sentiment.score != null && (
                   <span className="text-xs text-gray-500">
-                    دقت مدل:{" "}
+                    امتیاز احساس:{" "}
                     <span className="font-medium text-gray-700 dark:text-gray-200">
-                      {Math.round(sentiment.score * 100)}%
+                      {Number(sentiment.score).toFixed(2)}
                     </span>
                   </span>
                 )}
@@ -198,14 +211,40 @@ function AIAnalysisTab({
             </div>
           )}
 
+          {ai.replyMode === "human" && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-900/10 dark:text-amber-300">
+              این تیکت برای پاسخ انسانی علامت‌گذاری شده است.
+              {ai.replyReason ? ` دلیل: ${ai.replyReason}` : ""}
+            </div>
+          )}
+
           {ai.autoResponse && (
             <div className="bg-purple-50 dark:bg-purple-900/10 border border-purple-200 dark:border-purple-800 rounded-lg p-3">
               <div className="text-xs font-medium text-purple-600 dark:text-purple-400 mb-1.5">
-                💬 پاسخ خودکار AI
+                {ai.replyMode === "auto" ? "💬 پاسخ خودکار ارسال‌شده توسط AI" : "💬 پیش‌نویس پیشنهادی AI — نیازمند بازبینی اپراتور"}
               </div>
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
                 {ai.autoResponse}
               </p>
+              {ai.replyMode === "auto" ? (
+                <p className="text-xs text-purple-700 dark:text-purple-300 mt-2">
+                  پاسخ به‌صورت خودکار برای کاربر ارسال شده است.
+                  {ai.replyProvider ? ` ارائه‌دهنده: ${ai.replyProvider}` : ""}
+                </p>
+              ) : (
+                <>
+                  <p className="text-xs text-purple-700 dark:text-purple-300 mt-2">
+                    این متن ارسال نشده است؛ فقط پس از بازبینی اپراتور ارسال می‌شود.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onUseDraft(ai.autoResponse)}
+                    className="mt-3 px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-700 text-white text-xs"
+                  >
+                    قرار دادن پیش‌نویس در کادر پیام
+                  </button>
+                </>
+              )}
             </div>
           )}
 
@@ -278,6 +317,15 @@ function TicketsPage() {
   const [activeTab, setActiveTab] = useState<DetailTab>("messages");
 
   const queryClient = useQueryClient();
+
+  const {
+    data: ticketStats,
+    isLoading: statsLoading,
+    isError: statsError,
+  } = useQuery({
+    queryKey: ["safety", "tickets", "stats"],
+    queryFn: fetchTicketStats,
+  });
 
   const {
     data: tickets,
@@ -387,6 +435,27 @@ function TicketsPage() {
   return (
     <div className="space-y-4 h-full">
       <SectionTitle>مدیریت تیکت‌ها</SectionTitle>
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        {statsLoading ? (
+          Array.from({ length: 5 }).map((_, index) => <Skeleton key={index} className="h-20" />)
+        ) : statsError ? (
+          <div className="col-span-full text-xs text-red-500">آمار تجمیعی تیکت‌ها در دسترس نیست.</div>
+        ) : (
+          [
+            ["باز", ticketStats?.open],
+            ["در حال بررسی", ticketStats?.inProgress],
+            ["حل‌شده", ticketStats?.resolved],
+            ["نقض SLA", ticketStats?.slaBreached],
+            ["میانگین زمان حل (ساعت)", ticketStats?.avgResolutionHours ?? "—"],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-800 p-3">
+              <div className="text-xs text-gray-500">{label}</div>
+              <div className="text-xl font-bold mt-1">{value ?? "—"}</div>
+            </div>
+          ))
+        )}
+      </div>
 
       <div className="flex flex-wrap gap-3 items-center">
         <select
@@ -674,6 +743,7 @@ function TicketsPage() {
               ) : (
                 <AIAnalysisTab
                   ticket={{ ...ticketDetail, ...(aiAnalysisData ?? {}) }}
+                  onUseDraft={(draft) => { reset({ message: draft }); setActiveTab("messages"); }}
                   onReAnalyze={onReAnalyze}
                   isPending={reAnalyzeMutation.isPending}
                   isLoading={aiLoading}
