@@ -25,6 +25,10 @@ export class TicketsService {
       .get('/admin-api/safety/tickets', params);
   }
 
+  async getTicketStats() {
+    return this.userApi.get('/admin-api/safety/tickets/stats');
+  }
+
   async getTicketDetail(ticketId: number) {
     return this.userApi
       .get(`/admin-api/safety/tickets/${ticketId}`);

@@ -8,3 +8,6 @@ export const fetchTicketDetail = (id: number) =>
 
 export const fetchTicketAiAnalysis = (id: number) =>
   apiClient.get(`/safety/tickets/${id}/ai-analysis`).then((r) => r.data);
+
+export const fetchTicketStats = () =>
+  apiClient.get('/safety/tickets/stats').then((r) => r.data);

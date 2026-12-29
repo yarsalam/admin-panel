@@ -128,9 +128,9 @@ function AIAnalysisTab({
               </div>
             </div>
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-center">
-              <div className="text-xs text-gray-400 mb-1">📊 اطمینان AI</div>
+              <div className="text-xs text-gray-400 mb-1">📊 امتیاز شواهد (غیرکالیبره)</div>
               <div className="font-semibold text-sm">
-                {score != null ? `${Math.round(score * 100)}%` : "—"}
+                {score != null ? Number(score).toFixed(2) : "—"}
               </div>
             </div>
           </div>
@@ -172,7 +172,7 @@ function AIAnalysisTab({
                 )}
                 {sentiment.score != null && (
                   <span className="text-xs text-gray-500">
-                    دقت مدل:{" "}
+                    امتیاز احساس:{" "}
                     <span className="font-medium text-gray-700 dark:text-gray-200">
                       {Math.round(sentiment.score * 100)}%
                     </span>
@@ -292,6 +292,15 @@ function TicketsPage() {
   const queryClient = useQueryClient();
 
   const {
+    data: ticketStats,
+    isLoading: statsLoading,
+    isError: statsError,
+  } = useQuery({
+    queryKey: ["safety", "tickets", "stats"],
+    queryFn: fetchTicketStats,
+  });
+
+  const {
     data: tickets,
     isLoading,
     isError,
@@ -399,6 +408,27 @@ function TicketsPage() {
   return (
     <div className="space-y-4 h-full">
       <SectionTitle>مدیریت تیکت‌ها</SectionTitle>
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        {statsLoading ? (
+          Array.from({ length: 5 }).map((_, index) => <Skeleton key={index} className="h-20" />)
+        ) : statsError ? (
+          <div className="col-span-full text-xs text-red-500">آمار تجمیعی تیکت‌ها در دسترس نیست.</div>
+        ) : (
+          [
+            ["باز", ticketStats?.open],
+            ["در حال بررسی", ticketStats?.inProgress],
+            ["حل‌شده", ticketStats?.resolved],
+            ["نقض SLA", ticketStats?.slaBreached],
+            ["میانگین زمان حل (ساعت)", ticketStats?.avgResolutionHours ?? "—"],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-800 p-3">
+              <div className="text-xs text-gray-500">{label}</div>
+              <div className="text-xl font-bold mt-1">{value ?? "—"}</div>
+            </div>
+          ))
+        )}
+      </div>
 
       <div className="flex flex-wrap gap-3 items-center">
         <select
