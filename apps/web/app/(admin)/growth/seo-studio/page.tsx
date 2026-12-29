@@ -7,6 +7,7 @@ import {
   fetchKeywordRankings,
   fetchCompetitorAnalysis,
   fetchAIRecommendations,
+  fetchAeoHistory,
 } from "@/lib/api/growth/queries/useSeoStudio";
 import { useState } from "react";
 import FormInput from "@/components/ui/FormInput";
@@ -32,6 +33,10 @@ function SeoStudioPage() {
   const { data: competitors } = useQuery({
     queryKey: ["seo", "competitor-analysis"],
     queryFn: fetchCompetitorAnalysis,
+  });
+  const { data: aeoHistory, isLoading: aeoLoading, isError: aeoError } = useQuery({
+    queryKey: ['seo', 'aeo-history'],
+    queryFn: fetchAeoHistory,
   });
   const { data: recommendations } = useQuery({
     queryKey: ["seo", "ai-recommendations"],
@@ -116,6 +121,27 @@ function SeoStudioPage() {
           </pre>
         )}
       </div>
+      <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
+        <h2 className="font-bold mb-2">روند تاریخی AEO</h2>
+        {aeoLoading ? <Skeleton className="h-16" /> : aeoError ? (
+          <p className="text-sm text-red-500">تاریخچه AEO در دسترس نیست.</p>
+        ) : aeoHistory?.status === "unavailable" ? (
+          <p className="text-sm text-gray-500">نام برند در تنظیمات بک‌اند مشخص نشده است.</p>
+        ) : aeoHistory?.data?.length ? (
+          <div className="space-y-2">
+            {aeoHistory.data.slice(-5).reverse().map((item: any, index: number) => (
+              <div key={item.date ?? index} className="flex flex-wrap justify-between gap-2 text-sm border-b dark:border-gray-700 pb-2">
+                <span>{item.date ?? "—"}</span>
+                <span>نرخ ذکر برند: {item.mention_rate == null ? "—" : `${Math.round(item.mention_rate * 100)}%`}</span>
+                <span>موفق: {item.checked_count ?? 0} · خطا: {item.failed_count ?? 0}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-gray-500">هنوز بررسی AEO ذخیره‌شده‌ای وجود ندارد؛ در این صفحه فراخوانی خودکار انجام نمی‌شود.</p>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
           <h2 className="font-bold mb-2">تحلیل رقبا</h2>

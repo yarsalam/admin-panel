@@ -87,6 +87,11 @@ export class SeoStudioController {
     );
   }
 
+  @Get('aeo-history')
+  async getAeoHistory() {
+    return this.userApi.get<any>('/admin-api/seo/aeo/history');
+  }
+
   @Get('full-score')
   async getFullSeoScore() {
     return this.service.getFullSeoScore();
