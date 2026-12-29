@@ -63,7 +63,7 @@ export class SeoStudioService {
 
   async getAIRecommendations() {
     try {
-      return await this.api.get('/admin-api/seo/recommendations');
+      return await this.api.get('/admin-api/growth/seo-studio/ai-recommendations');
     } catch {
       throw new ServiceUnavailableException('AI-012 recommender status is unavailable');
     }
