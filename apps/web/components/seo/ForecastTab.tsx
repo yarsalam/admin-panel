@@ -29,10 +29,10 @@ export function ForecastTab() {
   const [result, setResult] = useState<ForecastResult | null>(null);
   const [useManual, setUseManual] = useState(false);
 
-  const mutation = useMutation<ForecastResult, Error, object[]>({
-    mutationFn: (historicalData) =>
+  const mutation = useMutation<ForecastResult, Error, { historicalData: object[]; source: 'registration_proxy' | 'operator_supplied' }>({
+    mutationFn: ({historicalData, source}) =>
       apiClient
-        .post("/growth/campaigns/forecast", { historicalData, days: 90 })
+        .post("/growth/campaigns/forecast", { historicalData, days: 90, source })
         .then((r) => r.data),
     onSuccess: (data) => {
       setResult(data);
@@ -50,7 +50,7 @@ export function ForecastTab() {
       !result &&
       !mutation.isPending
     ) {
-      mutation.mutate(realHistory);
+      mutation.mutate({ historicalData: realHistory, source: 'registration_proxy' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [realHistory, useManual]);
@@ -61,7 +61,7 @@ export function ForecastTab() {
       const parsed = JSON.parse(historicalInput);
       if (!Array.isArray(parsed) || parsed.length < 14)
         throw new Error("min 14");
-      mutation.mutate(parsed);
+      mutation.mutate({ historicalData: parsed, source: 'operator_supplied' });
     } catch {
       setParseError(
         'فرمت نادرست — باید آرایه JSON با حداقل ۱۴ رکورد باشد: [{"date":"2024-01-01","traffic":1000},...]',
@@ -78,8 +78,7 @@ export function ForecastTab() {
       <div>
         <SectionTitle>پیش‌بینی روند با هوش مصنوعی</SectionTitle>
         <GlobalText className="text-sm text-gray-500 -mt-2 mb-4">
-          مدل Prophet روی سری روزانه‌ی ثبت‌نام‌های واقعی (به‌عنوان Proxy رشد)
-          اجرا می‌شود — بدون نیاز به وارد کردن دستی داده
+          در حالت خودکار، Prophet روی ثبت‌نام‌های روزانه (Proxy رشد، نه بازدید ارگانیک) اجرا می‌شود؛ داده دستی با منبع تأییدنشده جداگانه برچسب می‌خورد.
         </GlobalText>
       </div>
 
