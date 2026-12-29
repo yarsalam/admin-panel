@@ -155,6 +155,26 @@ function SeoStudioPage() {
                 ))}
               </div>
             </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <div className="text-xs font-semibold mb-1">نتایج تعامل</div>
+                {Object.entries(audienceOverview.interactionOutcomes ?? {}).map(([key, item]: [string, any]) => (
+                  <div key={key} className="text-xs flex justify-between gap-2 py-1">
+                    <span>{{ like: "علاقه‌مندی", superlike: "علاقه‌مندی ویژه", skip: "رد پیشنهاد", match: "تطابق" }[key] ?? key}</span>
+                    <span>{item.status === "available" ? `${item.users} کاربر · ${item.events} رویداد` : item.status === "suppressed" ? "پنهان" : "بدون داده"}</span>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <div className="text-xs font-semibold mb-1">خریدهای تأییدشده (ناخالص)</div>
+                {audienceOverview.paidPurchasesByCurrency?.length ? audienceOverview.paidPurchasesByCurrency.map((item: any) => (
+                  <div key={item.currency} className="text-xs flex justify-between gap-2 py-1">
+                    <span>{item.currency}</span>
+                    <span>{item.status === "available" ? `${item.users} خریدار · ${item.payments} پرداخت · ${item.grossAmount}` : "پنهان به‌دلیل حداقل اندازه گروه"}</span>
+                  </div>
+                )) : <p className="text-xs text-gray-500">داده پرداخت تأییدشده‌ای موجود نیست.</p>}
+              </div>
+            </div>
             <p className="text-xs text-gray-500">حداقل اندازه هر گروه: {audienceOverview.minimumCohortSize ?? 20}. داده فردی نمایش داده نمی‌شود.</p>
             {audienceOverview.limitations?.map((item: string, index: number) => <p key={index} className="text-xs text-gray-500">• {item}</p>)}
           </div>
