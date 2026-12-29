@@ -477,7 +477,7 @@ function KeywordsTab() {
                 ) : keywords.length === 0 ? (
                   <NoData
                     cols={6}
-                    msg="داده‌ای دریافت نشد — SERPAPI_KEY را در .env بررسی کنید"
+                    msg="داده‌ای از Google Search Console دریافت نشد یا اتصال در دسترس نیست"
                   />
                 ) : (
                   keywords.map((kw, i) => (
@@ -812,9 +812,7 @@ function ContentTab() {
                         ? "اولویت متوسط"
                         : "اولویت پایین"}
                   </span>
-                  <GlobalText className="text-xs text-gray-400">
-                    ~{idea.estimatedTraffic?.toLocaleString("fa-IR")} بازدید
-                  </GlobalText>
+
                 </div>
               </Card>
             ))}
