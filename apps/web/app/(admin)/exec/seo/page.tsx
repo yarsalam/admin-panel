@@ -88,6 +88,21 @@ function platformIcon(p: string): string {
   );
 }
 
+function storedCurrencyUnit(currency: string): string {
+  switch (currency) {
+    case "IRT":
+      return "ریال";
+    case "USDT":
+      return "سنت USDT";
+    case "BTC":
+      return "ساتوشی";
+    case "USD":
+      return "واحد ذخیره‌شده USD";
+    default:
+      return `واحد ذخیره‌شده ${currency}`;
+  }
+}
+
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function TabButton({
@@ -703,8 +718,8 @@ function ContentTab() {
       <div>
         <SectionTitle>محتوای High-Intent</SectionTitle>
         <GlobalText className="text-sm text-gray-500 -mt-2 mb-4">
-          کلماتی که کاربران پرداخت‌کننده واقعی از آن‌ها آمده‌اند — LTV بالای
-          $۱۰۰
+          کلمات acquisition ثبت‌شده برای کاربرانی که در ۹۰ روز گذشته پرداخت موفق داشته‌اند.
+          مبالغ به تفکیک ارز و با واحد ذخیره‌شده نمایش داده می‌شوند؛ این شاخص LTV یا رتبه ارگانیک نیست.
         </GlobalText>
         <Card>
           <div className="overflow-x-auto">
@@ -713,10 +728,10 @@ function ContentTab() {
                 cols={[
                   "کلمه کلیدی",
                   "عنوان پیشنهادی",
-                  "LTV",
-                  "کاربران",
-                  "درآمد",
-                  "اولویت",
+                  "ارز",
+                  "میانگین پرداخت ۹۰روزه",
+                  "مجموع پرداخت ۹۰روزه",
+                  "کاربران پرداخت‌کننده",
                 ]}
               />
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
@@ -725,44 +740,34 @@ function ContentTab() {
                 ) : highIntent.length === 0 ? (
                   <NoData
                     cols={6}
-                    msg="داده کافی وجود ندارد — نیاز به حداقل ۵ کاربر با acquisitionKeyword و LTV بالای $۱۰۰"
+                    msg="داده کافی نیست؛ حداقل ۶ کاربر پرداخت‌کننده با acquisitionKeyword در ۹۰ روز گذشته لازم است."
                   />
                 ) : (
-                  highIntent.map((op, i) => {
-                    const maxP = Math.max(
-                      ...highIntent.map((o) => o.priority),
-                      1,
-                    );
-                    return (
-                      <tr
-                        key={i}
-                        className="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors"
-                      >
-                        <td className="px-4 py-2.5 font-medium text-gray-900 dark:text-white">
-                          {op.keyword}
-                        </td>
-                        <td className="px-4 py-2.5 text-xs text-gray-500 max-w-xs">
-                          {op.title}
-                        </td>
-                        <td className="px-4 py-2.5 font-medium text-emerald-600 dark:text-emerald-400">
-                          ${op.expectedLTV?.toFixed(0)}
-                        </td>
-                        <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">
-                          {op.estimatedUsers?.toLocaleString("fa-IR")}
-                        </td>
-                        <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">
-                          ${op.totalRevenue?.toFixed(0)}
-                        </td>
-                        <td className="px-4 py-2.5 w-24">
-                          <ProgressBar
-                            value={op.priority}
-                            max={maxP}
-                            color="bg-emerald-500"
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })
+                  highIntent.map((op, i) => (
+                    <tr
+                      key={i}
+                      className="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors"
+                    >
+                      <td className="px-4 py-2.5 font-medium text-gray-900 dark:text-white">
+                        {op.keyword}
+                      </td>
+                      <td className="px-4 py-2.5 text-xs text-gray-500 max-w-xs">
+                        {op.title}
+                      </td>
+                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">
+                        {op.currency}
+                      </td>
+                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">
+                        {op.averagePaidAmount90d} {storedCurrencyUnit(op.currency)}
+                      </td>
+                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">
+                        {op.totalPaidAmount90d} {storedCurrencyUnit(op.currency)}
+                      </td>
+                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">
+                        {op.paidUsers.toLocaleString("fa-IR")}
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
