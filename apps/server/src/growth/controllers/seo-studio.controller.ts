@@ -87,6 +87,11 @@ export class SeoStudioController {
     );
   }
 
+  @Get('audience-overview')
+  async getAudienceOverview() {
+    return this.userApi.get<any>('/admin-api/seo/audience-overview?days=30');
+  }
+
   @Get('aeo-history')
   async getAeoHistory() {
     return this.userApi.get<any>('/admin-api/seo/aeo/history');

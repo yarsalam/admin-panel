@@ -8,6 +8,7 @@ import {
   fetchCompetitorAnalysis,
   fetchAIRecommendations,
   fetchAeoHistory,
+  fetchAudienceOverview,
 } from "@/lib/api/growth/queries/useSeoStudio";
 import { useState } from "react";
 import FormInput from "@/components/ui/FormInput";
@@ -33,6 +34,10 @@ function SeoStudioPage() {
   const { data: competitors } = useQuery({
     queryKey: ["seo", "competitor-analysis"],
     queryFn: fetchCompetitorAnalysis,
+  });
+  const { data: audienceOverview, isLoading: audienceLoading, isError: audienceError } = useQuery({
+    queryKey: ['seo', 'audience-overview'],
+    queryFn: fetchAudienceOverview,
   });
   const { data: aeoHistory, isLoading: aeoLoading, isError: aeoError } = useQuery({
     queryKey: ['seo', 'aeo-history'],
@@ -121,6 +126,41 @@ function SeoStudioPage() {
           </pre>
         )}
       </div>
+      <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
+        <h2 className="font-bold mb-2">هوشمندی مخاطبان — ۳۰ روز گذشته</h2>
+        {audienceLoading ? <Skeleton className="h-20" /> : audienceError ? (
+          <p className="text-sm text-red-500">داده‌های تجمیعی مخاطبان در دسترس نیست.</p>
+        ) : audienceOverview ? (
+          <div className="space-y-3">
+            <div className="text-sm">
+              تکمیل پروفایل: {audienceOverview.profileCompletion?.status === "available" ? `${Math.round(audienceOverview.profileCompletion.rate * 100)}% (${audienceOverview.profileCompletion.completed}/${audienceOverview.profileCompletion.registered})` : audienceOverview.profileCompletion?.status === "suppressed" ? "پنهان به‌دلیل حداقل اندازه گروه" : "داده‌ای موجود نیست"}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <div className="text-xs font-semibold mb-1">رفتار و تعامل</div>
+                {audienceOverview.behavioralFunnel?.map((item: any) => (
+                  <div key={item.step} className="text-xs flex justify-between gap-2 py-1">
+                    <span>{item.label}</span>
+                    <span>{item.status === "available" ? `${item.users} کاربر · ${item.events} رویداد` : item.status === "suppressed" ? "پنهان" : "بدون داده"}</span>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <div className="text-xs font-semibold mb-1">پذیرش قابلیت‌ها</div>
+                {Object.entries(audienceOverview.featureAdoption ?? {}).map(([key, item]: [string, any]) => (
+                  <div key={key} className="text-xs flex justify-between gap-2 py-1">
+                    <span>{key}</span>
+                    <span>{item.status === "available" ? `${item.users} کاربر` : item.status === "suppressed" ? "پنهان" : "بدون داده"}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p className="text-xs text-gray-500">حداقل اندازه هر گروه: {audienceOverview.minimumCohortSize ?? 20}. داده فردی نمایش داده نمی‌شود.</p>
+            {audienceOverview.limitations?.map((item: string, index: number) => <p key={index} className="text-xs text-gray-500">• {item}</p>)}
+          </div>
+        ) : <p className="text-sm text-gray-500">داده‌ای موجود نیست.</p>}
+      </div>
+
       <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
         <h2 className="font-bold mb-2">روند تاریخی AEO</h2>
         {aeoLoading ? <Skeleton className="h-16" /> : aeoError ? (

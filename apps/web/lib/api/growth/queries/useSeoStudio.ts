@@ -42,3 +42,6 @@ export const fetchKeywordGap = (domain: string, competitors: string[]) =>
 
 export const fetchAeoHistory = () =>
   apiClient.get('/growth/seo-studio/aeo-history').then((r) => r.data);
+
+export const fetchAudienceOverview = () =>
+  apiClient.get('/growth/seo-studio/audience-overview').then((r) => r.data);
