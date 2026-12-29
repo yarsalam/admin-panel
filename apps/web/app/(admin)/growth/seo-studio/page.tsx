@@ -205,7 +205,9 @@ function SeoStudioPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
           <h2 className="font-bold mb-2">تحلیل رقبا</h2>
-          {Array.isArray(competitors) && competitors.length > 0 ? (
+          {competitors?.status === "unavailable" ? (
+            <p className="text-sm text-gray-500">داده رقبا نمایش داده نمی‌شود؛ منبع معتبر ترافیک و بک‌لینک رقبا متصل نیست.</p>
+          ) : Array.isArray(competitors) && competitors.length > 0 ? (
             <ul className="space-y-2">
               {competitors.map((c: any) => (
                 <li key={c.competitor} className="flex justify-between">
@@ -215,7 +217,7 @@ function SeoStudioPage() {
               ))}
             </ul>
           ) : (
-            <Skeleton className="h-10" />
+            <p className="text-sm text-gray-500">داده معتبر رقبا موجود نیست.</p>
           )}
         </div>
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">

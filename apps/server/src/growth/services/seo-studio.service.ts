@@ -1,5 +1,5 @@
 // apps/server/src/growth/services/seo-studio.service.ts
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { UserApiClientService } from '../../admin/common/api-client/user-api-client.service';
 
 @Injectable()
@@ -53,19 +53,19 @@ export class SeoStudioService {
     try {
       return await this.api.get('/admin-api/seo/competitor-analysis');
     } catch {
-      return [];
+      throw new ServiceUnavailableException('Competitor analysis is unavailable');
     }
   }
 
   async getCompetitorChanges() {
-    return [];
+    return { status: 'unavailable', data: null, reason: 'No verified competitor snapshot source is connected.' };
   }
 
   async getAIRecommendations() {
     try {
       return await this.api.get('/admin-api/seo/recommendations');
     } catch {
-      return [];
+      throw new ServiceUnavailableException('AI-012 recommender status is unavailable');
     }
   }
 
