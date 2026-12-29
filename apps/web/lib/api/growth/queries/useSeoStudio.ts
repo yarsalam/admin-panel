@@ -45,3 +45,6 @@ export const fetchAeoHistory = () =>
 
 export const fetchAudienceOverview = () =>
   apiClient.get('/growth/seo-studio/audience-overview').then((r) => r.data);
+
+export const fetchRecommendations = () =>
+  apiClient.get('/growth/seo-studio/recommendations').then((r) => r.data);

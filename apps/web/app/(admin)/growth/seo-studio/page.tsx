@@ -6,7 +6,7 @@ import {
   fetchBehavioralKeywords,
   fetchKeywordRankings,
   fetchCompetitorAnalysis,
-  fetchAIRecommendations,
+  fetchRecommendations,
   fetchAeoHistory,
   fetchAudienceOverview,
 } from "@/lib/api/growth/queries/useSeoStudio";
@@ -45,7 +45,7 @@ function SeoStudioPage() {
   });
   const { data: recommendations } = useQuery({
     queryKey: ["seo", "ai-recommendations"],
-    queryFn: fetchAIRecommendations,
+    queryFn: fetchRecommendations,
   });
 
   return (
