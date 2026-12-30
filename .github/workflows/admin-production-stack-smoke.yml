@@ -115,6 +115,26 @@ jobs:
             --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed \
             yarsalam-admin-backend:production
 
+      - name: Diagnose failed Admin stack startup
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          echo "========== ADMIN COMPOSE STATUS =========="
+          docker compose --env-file .env.production -f docker-compose.production.yml ps -a
+          echo
+          echo "========== ADMIN BACKEND LOGS (LAST 250 LINES) =========="
+          docker compose --env-file .env.production -f docker-compose.production.yml logs --no-color --tail=250 admin-backend
+          echo
+          echo "========== ADMIN BACKEND CONTAINER STATE =========="
+          container_id="$(docker compose --env-file .env.production -f docker-compose.production.yml ps -aq admin-backend | head -n 1)"
+          if [ -n "$container_id" ]; then
+            docker inspect "$container_id" --format 'Status={{.State.Status}} ExitCode={{.State.ExitCode}} Error={{.State.Error}} OOMKilled={{.State.OOMKilled}} Health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} HealthLog={{if .State.Health}}{{json .State.Health.Log}}{{else}}[]{{end}}'
+          else
+            echo "Admin backend container was not created."
+          fi
+          exit 0
+
       - name: Tear down isolated stack
         if: always()
         shell: bash
