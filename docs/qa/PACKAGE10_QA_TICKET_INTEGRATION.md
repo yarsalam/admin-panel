@@ -26,6 +26,22 @@ QA_TICKET_API_KEY=<same value as QA backend INTERNAL_API_KEY>
 
 Keep permissions restricted (for example, `chmod 600`). Configure the same randomly generated key as `INTERNAL_API_KEY` in the QA backend environment file `/tmp/p10-qa-backend.env`, then recreate only the QA backend container so it receives the new variable.
 
+A host-side setup example (the generated key is not printed):
+
+```bash
+set -eu
+umask 077
+KEY="$(openssl rand -hex 32)"
+BACKEND_ENV="/tmp/p10-qa-backend.env"
+ADMIN_ENV="/home/nima/projects/yarsalam-project/.secrets/qa-ticket-api.env"
+
+sed -i '/^INTERNAL_API_KEY=/d' "$BACKEND_ENV"
+printf 'INTERNAL_API_KEY=%s\\n' "$KEY" >> "$BACKEND_ENV"
+printf 'QA_TICKET_API_BASE_URL=http://yarsalam-p10-qa-backend:5000\\nQA_TICKET_API_KEY=%s\\n' "$KEY" > "$ADMIN_ENV"
+chmod 600 "$BACKEND_ENV" "$ADMIN_ENV"
+unset KEY
+```
+
 Before recreating the admin backend, verify that both secret files exist and that the QA Docker network already exists. Validate Compose configuration first. Recreate only `admin-backend`; do not recreate the admin database, Redis, web service, or production backend.
 
 ## Read and write routes
