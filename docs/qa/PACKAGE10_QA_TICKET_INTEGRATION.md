@@ -36,8 +36,8 @@ BACKEND_ENV="/tmp/p10-qa-backend.env"
 ADMIN_ENV="/home/nima/projects/yarsalam-project/.secrets/qa-ticket-api.env"
 
 sed -i '/^INTERNAL_API_KEY=/d' "$BACKEND_ENV"
-printf 'INTERNAL_API_KEY=%s\\n' "$KEY" >> "$BACKEND_ENV"
-printf 'QA_TICKET_API_BASE_URL=http://yarsalam-p10-qa-backend:5000\\nQA_TICKET_API_KEY=%s\\n' "$KEY" > "$ADMIN_ENV"
+printf 'INTERNAL_API_KEY=%s\n' "$KEY" >> "$BACKEND_ENV"
+printf 'QA_TICKET_API_BASE_URL=http://yarsalam-p10-qa-backend:5000\nQA_TICKET_API_KEY=%s\n' "$KEY" > "$ADMIN_ENV"
 chmod 600 "$BACKEND_ENV" "$ADMIN_ENV"
 unset KEY
 ```
