@@ -24,6 +24,11 @@ export class TicketsController {
     return this.ticketsService.getTickets(status, priority);
   }
 
+  @Get('stats')
+  getStats() {
+    return this.ticketsService.getTicketStats();
+  }
+
   @Get(':id')
   getDetail(@Param('id', ParseIntPipe) id: number) {
     return this.ticketsService.getTicketDetail(id);
