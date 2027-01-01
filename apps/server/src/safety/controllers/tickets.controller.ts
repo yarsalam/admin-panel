@@ -50,16 +50,13 @@ export class TicketsController {
   @Post(':id/message')
   addMessage(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: { userId: number; content: string },
+    @Body() body: { content: string },
   ) {
-    return this.ticketsService.addMessage(id, body.userId, body.content);
+    return this.ticketsService.addMessage(id, body.content);
   }
 
   @Post(':id/re-analyze')
-  reAnalyze(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() body: { content: string; userId: number },
-  ) {
-    return this.ticketsService.reAnalyzeTicket(id, body.content, body.userId);
+  reAnalyze(@Param('id', ParseIntPipe) id: number) {
+    return this.ticketsService.reAnalyzeTicket(id);
   }
 }

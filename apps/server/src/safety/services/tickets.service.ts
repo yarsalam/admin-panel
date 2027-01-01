@@ -46,17 +46,16 @@ export class TicketsService {
     });
   }
 
-  async addMessage(ticketId: number, userId: number, content: string) {
+  async addMessage(ticketId: number, content: string) {
     return this.userApi.post(`/admin-api/safety/tickets/${ticketId}/messages`, {
-      userId,
       content,
     });
   }
 
-  async reAnalyzeTicket(ticketId: number, content: string, userId: number) {
+  async reAnalyzeTicket(ticketId: number) {
     return this.userApi.post(
       `/admin-api/safety/tickets/${ticketId}/re-analyze`,
-      { content, userId },
+      {},
     );
   }
 }

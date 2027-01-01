@@ -390,7 +390,7 @@ function TicketsPage() {
   const onSendMessage = (data: { message: string }) => {
     if (!selectedTicketId || !data.message.trim()) return;
     addMessageMutation.mutate(
-      { id: selectedTicketId, userId: 1, content: data.message },
+      { id: selectedTicketId, content: data.message },
       {
         onSuccess: () => {
           reset();
@@ -405,11 +405,7 @@ function TicketsPage() {
   const onReAnalyze = () => {
     if (!selectedTicketId || !ticketDetail) return;
     reAnalyzeMutation.mutate(
-      {
-        id: selectedTicketId,
-        userId: 1,
-        content: `[re-analyze] ${ticketDetail.description}`,
-      },
+      { id: selectedTicketId },
       {
         onSuccess: () => {
           // هر ۲ ثانیه تا ۳ بار چک کن
