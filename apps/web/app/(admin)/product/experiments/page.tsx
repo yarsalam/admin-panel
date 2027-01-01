@@ -7,8 +7,8 @@ import CustomButton from "@/components/ui/CustomButton";
 
 export default function ExperimentsPage() {
   const [userId, setUserId] = useState("");
-  const [variantA, setVariantA] = useState("off1");
-  const [variantB, setVariantB] = useState("off2");
+  const [variantA, setVariantA] = useState("vip");
+  const [variantB, setVariantB] = useState("boost");
   const abMut = useMutation({
     mutationFn: (data: {
       userId: number;
@@ -48,6 +48,11 @@ export default function ExperimentsPage() {
           gradient
           loading={abMut.isPending}
         />
+        {abMut.isError && (
+          <p role="alert" className="text-sm text-red-600">
+            اجرای آزمایش ناموفق بود؛ داده ویژگی یا سرویس Monetization در دسترس نیست.
+          </p>
+        )}
         {abMut.data && (
           <pre className="text-sm">{JSON.stringify(abMut.data, null, 2)}</pre>
         )}
